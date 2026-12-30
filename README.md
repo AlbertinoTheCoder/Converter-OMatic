@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="media/banner.png" width="100%" alt="Converter O'Matic — local media tools for Windows">
+<img src="media/readme-hero.gif" width="100%" alt="Converter O'Matic — local media tools for Windows">
 
 <br>
 
@@ -43,6 +43,8 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 
 ## What's inside
 
+<img src="media/readme-modules.png" width="100%" alt="Four module cards: convert, edit, restore and find">
+
 | | Tool | What it does |
 | :-- | :-- | :-- |
 | **CONVERT** | Universal converter | Convert video, audio and images; extract MP3, WAV, FLAC, AAC, OGG or M4A from video. |
@@ -82,7 +84,7 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 
 </details>
 
-All demos and screenshots show the actual application.
+All demos and screenshots in this gallery show the actual application. The animated hero and module graphics above are original illustrations of its local media workflow.
 
 ---
 
