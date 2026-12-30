@@ -1,73 +1,139 @@
-<p align="center"><img src="media/banner.png" alt="Converter O’Matic. Local media tools for Windows, with a preview of the actual app." width="100%"></p>
+<div align="center">
 
-<p align="center">
-  <a href="https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/latest"><img alt="Latest stable version" src="https://img.shields.io/github/v/release/AlbertinoTheCoder/Converter-OMatic?sort=semver&amp;style=flat-square&amp;label=stable&amp;color=c4ff72"></a>
-  <a href="https://github.com/AlbertinoTheCoder/Converter-OMatic/releases"><img alt="GitHub release asset downloads" src="https://img.shields.io/github/downloads/AlbertinoTheCoder/Converter-OMatic/total?style=flat-square&amp;label=asset%20downloads&amp;color=c4ff72"></a>
-  <img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-c4ff72?style=flat-square">
-  <a href="https://github.com/AlbertinoTheCoder/Converter-OMatic/releases"><img alt="GitHub releases" src="https://img.shields.io/badge/releases-GitHub-4d5664?style=flat-square&amp;logo=github"></a>
-</p>
+<img src="media/banner.png" width="100%" alt="Converter O'Matic — local media tools for Windows">
 
-**Convert, edit and inspect media on your PC.** Converter O’Matic runs in your browser, backed by a local Windows app. It does not upload your files to a processing service, even for AI upscaling or vocal isolation.
+<br>
 
-## Install with one command
+**One toolkit. Your files. Your PC.**
 
-Open **PowerShell** and paste:
+Convert, cut, compress, restore, transcribe and inspect media from one clean workspace.
+No cloud processing, paid API keys or subscription required.
 
-```powershell
+<a href="https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/latest"><img alt="Download latest stable" src="https://img.shields.io/badge/DOWNLOAD-LATEST%20STABLE-c4ff72?style=for-the-badge&logo=github&logoColor=101510&labelColor=21262d"></a>
+<a href="#quick-start"><img alt="One command install" src="https://img.shields.io/badge/INSTALL-ONE%20COMMAND-c4ff72?style=for-the-badge&logo=powershell&logoColor=white&labelColor=21262d"></a>
+
+<img alt="Stable release" src="https://img.shields.io/github/v/release/AlbertinoTheCoder/Converter-OMatic?sort=semver&style=flat-square&label=stable&color=c4ff72">
+<img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-c4ff72?style=flat-square&logo=windows">
+<img alt="Downloads" src="https://img.shields.io/github/downloads/AlbertinoTheCoder/Converter-OMatic/total?style=flat-square&color=c4ff72">
+<img alt="Local AI" src="https://img.shields.io/badge/AI-LOCAL-c4ff72?style=flat-square">
+<a href="https://github.com/AlbertinoTheCoder/Converter-OMatic/actions/workflows/windows-release.yml"><img alt="Windows release workflow" src="https://github.com/AlbertinoTheCoder/Converter-OMatic/actions/workflows/windows-release.yml/badge.svg"></a>
+
+[Quick start](#quick-start) · [What's inside](#whats-inside) · [In action](#in-action) · [Requirements](#requirements) · [Source & development](#source--development)
+
+</div>
+
+---
+
+## Quick start
+
+> [!TIP]
+> **One PowerShell command installs, updates, and launches the latest signed stable build.** No developer tools or GitHub account required.
+
+Copy the entire line into Windows PowerShell:
+
+~~~powershell
 $p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.6/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '4855D07CAD39FAD52E33A44D7CF485A37B6A393E7448967893174C3389CD44C8'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
-```
+~~~
 
-The command verifies the installer before running it. The first install downloads about 983 MB, including the offline AI models. Later updates reuse unchanged files. Installation adds a **Converter O’Matic** desktop shortcut; double-click it to open the app in your default browser. No GitHub account or developer tools required.
+**01** Paste the command &nbsp; → &nbsp; **02** Wait for the verified components &nbsp; → &nbsp; **03** Open Converter O'Matic from the desktop
 
-| [Latest stable release](https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/latest) | [Changelog](CHANGELOG.md) | [Third-party notices](THIRD-PARTY-NOTICES.md) |
-| :--- | :--- | :--- |
+The command verifies the pinned bootstrap via SHA-256, then checks the signed manifest for the latest stable version. It installs the local backend and adds a desktop shortcut. The first download is about 1 GB, including offline AI models; future updates reuse unchanged files.
 
-## See it in action
+Already installed? Use **Settings → Check for updates**, or run the same command again. Existing settings and media history are preserved.
+
+## What's inside
+
+| | Tool | What it does |
+| :-- | :-- | :-- |
+| **CONVERT** | Universal converter | Convert video, audio and images; extract MP3, WAV, FLAC, AAC, OGG or M4A from video. |
+| | Codec converter | Convert to H.264 / AVC MP4, H.265 / HEVC MP4 or VP9 WebM without overwriting the original. |
+| | Batch conversion | Queue multiple files with shared or individual formats. |
+| **EDIT** | Video trimmer | Cut precisely with lossless or frame-accurate options. |
+| | Video merger | Join clips in order, even when their formats differ. |
+| | Audio cleaner | Remove background noise or separate vocals and instrumental tracks locally. |
+| **COMPRESS** | Video compressor | Target a smaller file size. |
+| **DOWNLOAD** | Video downloader | Save authorized public media links as MP4 or MP3, with quality and frame-rate controls. |
+| **IMAGE** | Pixel art scaler | Nearest-neighbor, cleanEdge, xBR and Scale2x; preserve sharp pixels and transparency. |
+| | AI image upscaler | Restore images at 2× and 4× with local Real-ESRGAN and a comparison slider. |
+| **UTILITIES** | Word Finder | Find spoken words or phrases in local clips and supported links, with timestamps and clickable transcripts. |
+| | Media inspector | See codec, duration, resolution, streams and other metadata. |
+| | GIF maker | Choose a clip and preview the animation before exporting. |
+| | Audio extractor | Extract audio with output quality controls. |
+| | Code translator | Offline Morse, Base64, binary, hex, URL encoding, ROT13 and Atbash. |
+
+## In action
 
 <table>
-  <tr><th>Exact pixels, not interpolation</th><th>Real-ESRGAN, right on your PC</th></tr>
   <tr>
-    <td width="50%"><a href="media/pixel-art-scaler.png"><img alt="Actual pixel art scaler screenshot showing an 8× nearest-neighbor export" src="media/demo-pixel-scaler.gif" width="100%"></a></td>
-    <td width="50%"><a href="media/ai-image-upscaler.png"><img alt="Actual local AI upscaler comparison slider after a 4× run" src="media/demo-ai-upscaler.gif" width="100%"></a></td>
+    <td width="50%" align="center"><b>PIXEL-PERFECT</b><br><sub>Keep every pixel sharp.</sub><br><a href="media/pixel-art-scaler.png"><img src="media/demo-pixel-scaler.gif" alt="Pixel art scaling demo" width="100%"></a></td>
+    <td width="50%" align="center"><b>LOCAL AI UPSCALING</b><br><sub>Compare the original and restored image.</sub><br><a href="media/ai-image-upscaler.png"><img src="media/demo-ai-upscaler.gif" alt="Real-ESRGAN upscaling demo" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><b>PRECISE TRIMMING</b><br><sub>Cut what you want to keep.</sub><br><a href="media/video-trimmer.png"><img src="media/video-trimmer.png" width="100%" alt="Video trimmer timeline"></a></td>
+    <td width="50%" align="center"><b>CLEANER AUDIO</b><br><sub>Listen before and after.</sub><br><a href="media/audio-cleaner.png"><img src="media/audio-cleaner.png" width="100%" alt="Audio cleaner preview"></a></td>
   </tr>
 </table>
 
 <details>
-<summary>More app screenshots</summary>
+<summary><b>Explore the media inspector</b></summary>
 
-| Video trimmer | Audio cleaner | Media inspector |
-| :--- | :--- | :--- |
-| [![Frame-accurate trim preview](media/video-trimmer.png)](media/video-trimmer.png) | [![Local audio cleanup with before and after playback](media/audio-cleaner.png)](media/audio-cleaner.png) | [![Video metadata and copy controls](media/media-inspector.png)](media/media-inspector.png) |
+<br>
+<img src="media/media-inspector.png" width="100%" alt="Converter O'Matic media inspector displaying video metadata">
 
-All screenshots and demos show the real app. The sample media was created for these captures.
 </details>
 
-## Tools
+All demos and screenshots show the actual application.
 
-| Use it to… | Included tools |
-| :--- | :--- |
-| **Convert and compress** | Convert video, audio and image files, queue a batch, or compress a video to a target size. |
-| **Edit video** | Trim with lossless or frame-accurate options, merge clips, and make GIFs. |
-| **Work with audio** | Extract an audio track, reduce background noise, or isolate vocals and backing tracks with local AI. Preview before and after cleanup. |
-| **Restore images or preserve pixel art** | Run local 2× and 4× Real-ESRGAN with a comparison slider. For pixel art, use exact nearest-neighbor scaling, cleanEdge, xBR or Scale2x. Export lossless PNG or WebP, or keep animation in GIFs. |
-| **Inspect and find** | Check media properties with FFprobe. Use Word Finder to search whole words, partial matches or phrases across local clips and supported public video links. Read clickable transcripts, preview matches and copy word-level timestamps. |
-| **Download from a link** | Save supported videos as MP4 or MP3. Choose quality and frame rate for video. Download only media you own or have permission to save. |
+---
 
-AI models run locally. A compatible GPU can accelerate supported operations; CPU fallback is available. Word Finder uses NVIDIA CUDA when available and falls back to CPU. Its GPU mode needs the compatible CUDA 12 cuBLAS and cuDNN 9 libraries; they are not bundled. The AI upscaler and the non-AI pixel art scaler are separate tools.
+## Built for local workflows
 
-## System requirements
+<table>
+<tr>
+<td width="33%" valign="top"><b>01 / PRIVATE</b><br><br>Media processing runs on your PC. Local conversion and AI tools work offline after installation.</td>
+<td width="33%" valign="top"><b>02 / ACCELERATED</b><br><br>Supported tools use your GPU when available, with a CPU fallback. No dedicated cloud GPU required.</td>
+<td width="33%" valign="top"><b>03 / VERIFIED</b><br><br>Signed release manifests, component checksums, rollback and reusable downloads keep updates reliable.</td>
+</tr>
+</table>
 
-- Windows 10 or 11, x64, with a modern browser.
-- Internet for installation, update checks, and tools that fetch online media. Local conversion and AI tools work offline after installation.
-- Free disk space for the installed tools and models, temporary files, and your exports. Large files and 4× upscaling need more working space.
-- A compatible DirectX 12 GPU is optional for local AI acceleration. Model processing can take longer on CPU.
+## Requirements
 
-## Updates
+- Windows 10 or 11 (64-bit) and a modern browser.
+- Internet connection for initial installation, update checks and downloading authorized online media.
+- Free storage for local runtimes, models, temporary files and exports.
+- Optional DirectX 12-compatible GPU for supported AI tools. Word Finder can use NVIDIA CUDA with compatible CUDA 12 cuBLAS and cuDNN 9 libraries (not bundled); otherwise it uses the CPU.
+- Optional Google Chrome for the dedicated TikTok sign-in fallback.
 
-Once the app is visible, Converter O'Matic quietly checks for a newer stable release. If one is available, a small button fades in at the bottom right. Open it to review the release notes and download size, then choose **update now** or **later**. You can also check manually under **settings → check for updates**. The app verifies the update before installing it and leaves your separate user data alone.
+## Source & development
 
-This repository contains the application source, documentation, and signed Windows releases. The pinned bootstrap downloads the latest signed stable release; run the same command again to install or update. See [release development instructions](DEVELOPMENT.md) for building and release verification.
+One repository now contains the application source, documentation and signed stable distributions.
 
-## Support
+~~~text
+Converter-OMatic/
+├── app/           Local browser UI and backend
+├── components/    Portable runtime and model metadata
+├── installer/     Windows bootstrap and updater
+├── tests/         Regression tests and packaged-app QA
+├── docs/          Development and release guide
+├── media/         Real application screenshots and demos
+└── .github/       Manual signed release workflow
+~~~
 
-For a bug report, include the app version, Windows version, affected tool and exact error. Do not upload private media, logs with personal information, or account details.
+[Development guide](docs/DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [All releases](https://github.com/AlbertinoTheCoder/Converter-OMatic/releases)
+
+The release workflow uses GitHub Actions' repository-scoped token, not a personal access token. Release signing credentials stay encrypted, outside the source.
+
+## Feedback
+
+Found a bug? [Open an issue](https://github.com/AlbertinoTheCoder/Converter-OMatic/issues/new) with your app version, Windows version, affected tool and exact error. Please don't upload private media or account information.
+
+<div align="center">
+
+---
+
+**Converter O'Matic** · local media tools for Windows<br>
+Your media stays yours.
+
+<a href="https://github.com/AlbertinoTheCoder"><img alt="AlbertinoTheCoder" src="https://img.shields.io/badge/Made%20by-AlbertinoTheCoder-c4ff72?style=flat-square&logo=github&labelColor=21262d"></a>
+
+</div>

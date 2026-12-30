@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.6
+
+- Added local **Codec Converter** with H.264 / AVC MP4, H.265 / HEVC MP4 and VP9 WebM targets.
+- Preserves source frame rate and original files; hardware H.264 encoding when available, with CPU fallback.
+
+## 1.0.5
+
+- Added offline **Code Translator**: Morse, Base64, binary, hexadecimal, URL encoding, ROT13 and Atbash.
+- Instant bidirectional translation and one-click copy; no new dependencies.
+
+## 1.0.4
+
+- Added optional TikTok sign-in using a dedicated local Chrome profile and retry for MP3/MP4 downloads.
+- Universal Converter can extract MP3, WAV, FLAC, AAC, OGG and M4A from video.
+
 ## 1.0.3
 
 ### Word Finder

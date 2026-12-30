@@ -7,7 +7,7 @@ import {mkdir,mkdtemp,readFile,writeFile,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {resolve,join} from 'node:path';
-import {makeBootstrap} from './installer/build-bootstrap.mjs';
+import {makeBootstrap} from '../../installer/build-bootstrap.mjs';
 const zipRoot=resolve(process.argv[2]||'assets'),external=resolve(process.argv[3]||'upstream'),out=process.argv[4]&&resolve(process.argv[4]);
 const tmp=await mkdtemp(join(tmpdir(),'converter-real-signed-fixture-'));
 const installed=join(tmp,'installed'),desktop=join(tmp,'desktop');
@@ -37,7 +37,7 @@ const feed=http.createServer((req,res)=>{
 });
 await new Promise(r=>feed.listen(0,'127.0.0.1',r));
 const bootstrap=join(tmp,'Test-Install.ps1');
-await writeFile(bootstrap,makeBootstrap(await readFile(new URL('./installer/Install.template.ps1',import.meta.url),'utf8'),publicKey,{fixture:true}),'utf8');
+await writeFile(bootstrap,makeBootstrap(await readFile(new URL('../../installer/Install.template.ps1',import.meta.url),'utf8'),publicKey,{fixture:true}),'utf8');
 const x86=process.env.SystemRoot||'C:\\Windows';
 const env={...process.env,PATH:join(x86,'System32')+';'+x86,CONVERTER_DIST_TEST_DESKTOP:desktop};
 const input=(p)=>"'"+p.replaceAll("'","''")+"'";

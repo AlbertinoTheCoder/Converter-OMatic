@@ -7,7 +7,7 @@ import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {setTimeout as wait} from 'node:timers/promises';
-import {compareVersions,authenticManifest} from './app/release-support.mjs';
+import {compareVersions,authenticManifest} from '../app/release-support.mjs';
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const pub=publicKey.export({format:'pem',type:'spki'});
 const jwk=publicKey.export({format:'jwk'});

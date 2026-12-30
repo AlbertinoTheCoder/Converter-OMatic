@@ -45,7 +45,7 @@ try{
  await runJob(nodes[0],{mode:'merge',ids:[nodes[0].id,nodes[1].id],method:'auto',format:'mp4',resolution:360,fps:30});
  for(const args of [{mode:'inspect'},{mode:'convert',format:'webp'},{mode:'upscale',scale:2,format:'png'},{mode:'upscale',scale:4,format:'webp'}])await runJob(nodes[2],args);
  const px=await post('/api/pixel-webp',await readFile(img),{'Content-Type':'image/png'});assert.ok(px.ok);assert.equal(Buffer.from(await px.arrayBuffer()).subarray(8,12).toString(),'WEBP');
- const voice=await readFile(new URL('./tests/jfk.flac',import.meta.url));
+ const voice=await readFile(new URL('../jfk.flac',import.meta.url));
  const imported=async()=>{
   const r=await post('/api/word-finder/local',voice,{'Content-Type':'application/octet-stream'});
   const body=await r.text();assert.equal(r.status,200,body);
