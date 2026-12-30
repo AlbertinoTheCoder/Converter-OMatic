@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="media/readme-hero.gif" width="100%" alt="Converter O'Matic — local media tools for Windows">
+<img src="docs/media/readme-hero.gif" width="100%" alt="Converter O'Matic — local media tools for Windows">
 
 <br>
 
@@ -48,7 +48,7 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 <details>
 <summary><strong>02 / All 15 tools</strong></summary>
 
-<img src="media/readme-modules.png" width="100%" alt="Four module cards: convert, edit, restore and find">
+<img src="docs/media/readme-modules.png" width="100%" alt="Four module cards: convert, edit, restore and find">
 
 | | Tool | What it does |
 | :-- | :-- | :-- |
@@ -76,12 +76,12 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 
 <table>
   <tr>
-    <td width="50%" align="center"><b>PIXEL-PERFECT</b><br><sub>Keep every pixel sharp.</sub><br><a href="media/pixel-art-scaler.png"><img src="media/demo-pixel-scaler.gif" alt="Pixel art scaling demo" width="100%"></a></td>
-    <td width="50%" align="center"><b>LOCAL AI UPSCALING</b><br><sub>Compare the original and restored image.</sub><br><a href="media/ai-image-upscaler.png"><img src="media/demo-ai-upscaler.gif" alt="Real-ESRGAN upscaling demo" width="100%"></a></td>
+    <td width="50%" align="center"><b>PIXEL-PERFECT</b><br><sub>Keep every pixel sharp.</sub><br><a href="docs/media/pixel-art-scaler.png"><img src="docs/media/demo-pixel-scaler.gif" alt="Pixel art scaling demo" width="100%"></a></td>
+    <td width="50%" align="center"><b>LOCAL AI UPSCALING</b><br><sub>Compare the original and restored image.</sub><br><a href="docs/media/ai-image-upscaler.png"><img src="docs/media/demo-ai-upscaler.gif" alt="Real-ESRGAN upscaling demo" width="100%"></a></td>
   </tr>
   <tr>
-    <td width="50%" align="center"><b>PRECISE TRIMMING</b><br><sub>Cut what you want to keep.</sub><br><a href="media/video-trimmer.png"><img src="media/video-trimmer.png" width="100%" alt="Video trimmer timeline"></a></td>
-    <td width="50%" align="center"><b>CLEANER AUDIO</b><br><sub>Listen before and after.</sub><br><a href="media/audio-cleaner.png"><img src="media/audio-cleaner.png" width="100%" alt="Audio cleaner preview"></a></td>
+    <td width="50%" align="center"><b>PRECISE TRIMMING</b><br><sub>Cut what you want to keep.</sub><br><a href="docs/media/video-trimmer.png"><img src="docs/media/video-trimmer.png" width="100%" alt="Video trimmer timeline"></a></td>
+    <td width="50%" align="center"><b>CLEANER AUDIO</b><br><sub>Listen before and after.</sub><br><a href="docs/media/audio-cleaner.png"><img src="docs/media/audio-cleaner.png" width="100%" alt="Audio cleaner preview"></a></td>
   </tr>
 </table>
 
@@ -89,7 +89,7 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 <summary><b>Explore the media inspector</b></summary>
 
 <br>
-<img src="media/media-inspector.png" width="100%" alt="Converter O'Matic media inspector displaying video metadata">
+<img src="docs/media/media-inspector.png" width="100%" alt="Converter O'Matic media inspector displaying video metadata">
 
 </details>
 
@@ -133,16 +133,17 @@ One repository now contains the application source, documentation and signed sta
 
 ~~~text
 Converter-OMatic/
-├── app/           Local browser UI and backend
-├── components/    Portable runtime and model metadata
-├── installer/     Windows bootstrap and updater
-├── tests/         Regression tests and packaged-app QA
-├── docs/          Development and release guide
-├── media/         Real application screenshots and demos
-└── .github/       Manual signed release workflow
+├── src/           Application, installer, release scripts and tests
+│   ├── app/       Local browser UI and backend
+│   ├── components/ Portable runtimes and model metadata
+│   ├── installer/ Windows bootstrap and updater
+│   └── tests/     Regression tests and packaged-app QA
+├── docs/          Development guide, changelog, notices and media
+├── .github/       Manual signed release workflow
+└── README.md      Start here
 ~~~
 
-[Development guide](docs/DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [All releases](https://github.com/AlbertinoTheCoder/Converter-OMatic/releases)
+[Development guide](docs/DEVELOPMENT.md) · [Changelog](docs/CHANGELOG.md) · [Third-party notices](docs/THIRD-PARTY-NOTICES.md) · [All releases](https://github.com/AlbertinoTheCoder/Converter-OMatic/releases)
 
 The release workflow uses GitHub Actions' repository-scoped token, not a personal access token. Release signing credentials stay encrypted, outside the source.
 

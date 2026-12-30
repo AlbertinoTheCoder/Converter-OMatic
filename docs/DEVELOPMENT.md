@@ -1,6 +1,6 @@
 # Development and releases
 
-Application source is in `app/`, Windows bootstrap in `installer/`, and component hashes in `components/`.
+All application and release code lives under `src/`: the browser UI and backend in `src/app/`, Windows bootstrap in `src/installer/`, and component hashes in `src/components/`. Run every build, signer, and regression command below from `src/` (first run `cd src`).
 
 Run `node --test tests/*.test.mjs` and `node installer/installer-qa.mjs` on Windows with Node.js, FFmpeg and FFprobe available. Test the actual portable package before publishing.
 
