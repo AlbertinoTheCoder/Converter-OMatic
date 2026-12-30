@@ -1,0 +1,633 @@
+<!doctype html><!-- Lucide icons
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+--><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>converter o’matic</title><link rel="icon" type="image/png" sizes="32x32" href="/tab-icon-v2.png">
+<style>
+:root{color-scheme:dark;--bg:#13141a;--panel:#1d1f29;--line:#393a49;--muted:#a5a6b6;--lime:#c4ff72;--red:#ff9eaa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f3f8;font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.layout{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr);transition:grid-template-columns .2s}.layout.collapsed{grid-template-columns:72px minmax(0,1fr)}.sidebar{background:#191a22;border-right:1px solid var(--line);padding:24px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-size:20px;letter-spacing:-.06em;font-weight:850;line-height:1.05;display:flex;align-items:center;gap:11px;padding:0 10px 24px}.brand-mark{background:var(--lime);border-radius:9px;color:#192111;width:32px;height:32px;display:grid;place-items:center;flex:none}.brand span span{color:var(--lime)}.nav-group{color:#858696;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:16px 12px 6px}.nav-btn{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:10px 12px;color:#b8bac8;border:0;background:transparent;border-radius:9px;white-space:nowrap;font-weight:650}.nav-btn:hover,.nav-btn.active{background:#30362c;color:var(--lime)}.icon{width:19px;height:19px;display:inline-grid;place-items:center;flex:none;font-size:18px}.side-bottom{margin-top:auto;padding-top:25px}.collapse{color:#a7a8b7;background:transparent;border:0;padding:10px 12px;display:flex;gap:12px;align-items:center}.collapsed .brand-text,.collapsed .nav-text,.collapsed .nav-group,.collapsed .collapse-text{display:none}.collapsed .nav-btn,.collapsed .collapse{justify-content:center}.mobilebar{display:none}
+main{min-width:0;padding:48px clamp(24px,6vw,88px);max-width:1450px;width:100%;margin:auto}.eyebrow{font-size:12px;color:var(--lime);text-transform:uppercase;font-weight:800;letter-spacing:.1em;margin:0 0 8px}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.055em;margin:0 0 8px}h2{font-size:16px;margin:0}p{margin:0;color:var(--muted)}.intro{margin-bottom:28px}.content{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.workspace{min-width:0}.section{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:20px;margin-bottom:16px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.hint{font-size:13px;color:var(--muted)}
+.drop{position:relative;border:1px dashed #686b7b;border-radius:12px;min-height:160px;padding:26px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;transition:border-color .15s,background .15s}.drop:hover,.drop.drag{border-color:var(--lime);background:#262b25}.drop-icon{font-size:24px;color:var(--lime)}.drop button,.link-button{border:0;background:none;color:var(--lime);padding:0;font-weight:700}.drop input{position:absolute;width:1px;height:1px;opacity:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:13px;font-weight:700;color:#d4d4de}.field input,.field select{background:#14151b;border:1px solid #494b5b;border-radius:9px;color:#f4f3f8;padding:10px 12px;width:100%;min-width:0}.field input[type=range]{accent-color:var(--lime);padding:0;border:0}.span2{grid-column:1/-1}.primary,.secondary,.danger{border-radius:9px;padding:10px 15px;font-weight:800;border:1px solid transparent;transition:filter .15s}.primary{background:var(--lime);color:#19210f}.primary:hover{filter:brightness(1.09)}.secondary{background:#292b36;color:#eee;border-color:#494b5b}.danger{background:transparent;color:var(--red);border-color:#63414a}.primary:disabled,.secondary:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.file-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid #383a46}.thumb{width:44px;height:44px;border-radius:8px;background:#30333c;object-fit:cover;display:grid;place-items:center;color:var(--lime);font-weight:800;font-size:11px}.file-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta,.status{font-size:12px;color:var(--muted)}.status{margin-top:5px;overflow-wrap:anywhere}.status.error,.error-text{color:var(--red)}.status.done{color:var(--lime)}.progress{height:5px;background:#393b47;border-radius:8px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:var(--lime);width:0;transition:width .25s}.row-actions{display:flex;gap:8px;align-items:center}.row-actions button,.row-actions a{background:#30323d;color:#eee;border:0;border-radius:7px;padding:7px 9px;text-decoration:none;font-size:12px}.row-format{max-width:110px;background:#14151b;color:white;border:1px solid #494b5b;border-radius:8px;padding:6px}.history{position:sticky;top:32px}.history-list{margin-top:14px}.history-item{padding:10px 0;border-top:1px solid var(--line);font-size:13px}.history-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.empty,.notice{font-size:13px;color:var(--muted)}.notice{margin-top:10px}.error-text{white-space:pre-wrap;overflow-wrap:anywhere}.preview{max-width:100%;max-height:320px;display:block;border-radius:10px;margin-top:14px}.preview[hidden]{display:none}.download-link{color:var(--lime)}
+@media(max-width:1000px){.content{grid-template-columns:1fr}.history{position:static}.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 16px}}@media(max-width:700px){.layout,.layout.collapsed{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;width:250px;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0);box-shadow:0 0 0 100vmax #0009}.collapsed .brand-text,.collapsed .nav-text,.collapsed .nav-group{display:initial}.collapsed .nav-btn{justify-content:flex-start}.mobilebar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:850}.mobilebar button{background:#292b36;color:white;border:0;border-radius:8px;width:38px;height:38px;font-size:21px}.mobilebar span{color:var(--lime)}main{padding:28px 18px}.side-bottom{display:none}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.file-row{grid-template-columns:40px minmax(0,1fr)}.row-actions{grid-column:2;flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.custom-select{position:relative}.custom-select select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.custom-select>button{width:100%;text-align:left;color:#f4f3f8;background:#14151b;border:1px solid #494b5b;border-radius:9px;padding:10px 34px 10px 12px;position:relative}.custom-select>button:after{content:'⌄';position:absolute;right:13px;color:#a6a7b7}.options{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;max-height:220px;overflow:auto;background:#292b36;border:1px solid #555766;border-radius:9px;box-shadow:0 12px 28px #0008;padding:4px}.custom-select.open .options{display:block}.options button{display:block;text-align:left;width:100%;background:none;color:#eee;border:0;padding:8px;border-radius:6px}.options button:hover,.options button[aria-selected=true]{background:#394032;color:var(--lime)}
+.icon svg,.mobilebar button svg{width:19px;height:19px;display:block;stroke:currentColor}.mobilebar button{display:grid;place-items:center}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid var(--line)}.toggle-copy strong{display:block}.toggle{position:relative;width:44px;height:25px;flex:none}.toggle input{position:absolute;opacity:0;width:1px;height:1px}.toggle span{position:absolute;inset:0;background:#50515e;border-radius:20px;transition:background .15s}.toggle span:after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .15s}.toggle input:checked+span{background:var(--lime)}.toggle input:checked+span:after{background:#1b2512;transform:translateX(19px)}.toggle input:focus-visible+span{outline:2px solid white;outline-offset:3px}
+
+.progress[hidden]{display:none}.download-progress{height:8px;margin-top:16px}.download-progress.indeterminate span{width:35%;animation:download-wait 1.4s ease-in-out infinite}@keyframes download-wait{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.wf-import{display:inline-flex;align-items:center;padding:9px 13px;border-radius:8px;cursor:pointer;background:#23252d;color:var(--text);font-size:14px;font-weight:650}.wf-sources:focus-within .wf-import:has(+input:focus-visible){outline:2px solid var(--lime);outline-offset:3px}.wf-sources:has(#wf-files:disabled) .wf-import{opacity:.55;cursor:wait}.wf-sources{margin-top:8px}#wf-progress{display:block;width:100%;height:8px;margin-top:12px;accent-color:var(--lime)}#wf-progress[hidden]{display:none}.wf-source{flex:1;min-width:105px;color:#b8bac5;overflow-wrap:anywhere;font-size:13px}.wf-time{user-select:text}.wf-preview video{display:block;max-height:58vh;width:100%;background:#14151b;border-radius:8px;margin-bottom:8px}.wf-preview audio{width:100%;margin-bottom:8px}
+.wf-partial{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;width:fit-content}.wf-partial input{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--lime)}.wf-partial .hint{font-weight:400}.wf-transcript-section{margin-top:22px}.wf-transcript-section h2{margin-bottom:4px}.wf-transcript{background:#191a22;border:1px solid var(--line);border-radius:9px;margin:7px 0}.wf-transcript summary{cursor:pointer;overflow-wrap:anywhere;font-weight:650}.wf-transcript summary::marker{color:var(--lime)}.wf-transcript-body{max-height:24rem;overflow:auto;line-height:1.75;padding:2px 12px 12px;scrollbar-width:thin}.wf-transcript-body p{margin:0 0 .65rem}.wf-transcript-body .wf-token{font:inherit;background:transparent;color:inherit;padding:0 1px;border:0;border-radius:3px;display:inline;margin:0;cursor:pointer;user-select:text;box-shadow:none}.wf-token:hover,.wf-token:focus-visible{outline:1px solid var(--lime);color:var(--lime)}.wf-transcript-body .wf-token.is-match{background:#385114;color:#d9ff94}.wf-transcript-body .wf-token.is-match:hover{outline:1px solid var(--lime)}.wf-source strong{color:var(--lime)}
+.wf-search{margin:18px 0 10px}.wf-results{margin-top:12px}.wf-word{border:1px solid var(--line);border-radius:9px;margin:6px 0;background:#191a22}.wf-summary{padding:10px 12px}.wf-word summary{cursor:pointer}.wf-word summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:8px}.wf-word summary::marker{color:var(--lime)}.wf-summary strong{margin-right:10px;overflow-wrap:anywhere}.wf-missing{color:var(--red);font-size:13px;font-weight:650}.wf-times{margin:0 12px 6px;padding:0;list-style:none}.wf-occurrence{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}.wf-time{font-variant-numeric:tabular-nums;margin-right:auto;color:#f4f3f8}.wf-occurrence button{padding:6px 10px;font-size:13px}.wf-preview{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.wf-preview iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#14151b;display:block;margin-bottom:8px}.wf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#layout:has(#word-finder-tool:not([hidden])) .content{grid-template-columns:minmax(0,780px)}#layout:has(#word-finder-tool:not([hidden])) .history{display:none}
+
+.download-options{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){.download-options{grid-template-columns:1fr}}.field[hidden]{display:none}
+/* Keep app chrome from highlighting while leaving editable and reference text selectable. */
+body{-webkit-user-select:none;user-select:none}
+:where(input,textarea,[contenteditable="true"],[contenteditable="plaintext-only"],pre,code,time,.transcript,.timestamp,.wf-results,.wf-meta,.mt-report dl,[data-copyable],.file-row strong,.history-item strong){-webkit-user-select:text;user-select:text}
+:where(button,[role="button"],label,summary,h1,h2,h3,h4,h5,h6,.nav-group,.nav-text,.eyebrow,.wf-summary){-webkit-user-select:none;user-select:none}
+
+/* Style native scrollbars without changing overflow, so scrolling stays accessible. */
+@media (forced-colors:none){
+  @supports selector(::-webkit-scrollbar){
+    ::-webkit-scrollbar{width:9px;height:9px}
+    ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:#191a22}
+    ::-webkit-scrollbar-thumb{background:#63667a;border:2px solid #191a22;border-radius:999px}
+    ::-webkit-scrollbar-thumb:hover{background:#828599}
+  }
+  @supports not selector(::-webkit-scrollbar){
+    *{scrollbar-width:thin;scrollbar-color:#63667a #191a22}
+  }
+}
+.code-panes{margin-top:16px}
+#code-translator-tool textarea{width:100%;min-height:180px;resize:vertical;border:1px solid var(--line);border-radius:9px;background:#14151b;color:inherit;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#code-translator-tool textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#code-input[aria-invalid=true]{border-color:var(--red)}
+#code-input[aria-invalid=true]::placeholder{color:var(--red)}
+#code-translator-tool:has(#code-input[aria-invalid=true]) #code-status{color:var(--red)}
+@media(max-width:700px){.code-panes{grid-template-columns:1fr}#code-translator-tool textarea{min-height:108px;font-size:16px}}
+</style></head><body>
+<div class="mobilebar"><button id="menu" aria-label="open navigation" aria-expanded="false"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-menu"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="12" y2="12" />
+  <line x1="4" x2="20" y1="6" y2="6" />
+  <line x1="4" x2="20" y1="18" y2="18" />
+</svg></button><div>converter <span>o’matic</span></div></div><div class="layout" id="layout"><aside class="sidebar" id="sidebar" aria-label="tools">
+<div class="brand"><div class="brand-mark">c</div><span class="brand-text">converter<br><span>o’matic</span></span></div><nav id="nav">
+<div class="nav-group">convert</div><button class="nav-btn active" data-tool="convert"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-repeat-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m2 9 3-3 3 3" />
+  <path d="M13 18H7a2 2 0 0 1-2-2V6" />
+  <path d="m22 15-3 3-3-3" />
+  <path d="M11 6h6a2 2 0 0 1 2 2v10" />
+</svg></span><span class="nav-text">universal converter</span></button><button class="nav-btn" data-tool="codec"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="nav-text">codec converter</span></button><button class="nav-btn" data-tool="batch"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-files"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 7h-3a2 2 0 0 1-2-2V2" />
+  <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" />
+  <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />
+</svg></span><span class="nav-text">batch conversion</span></button>
+<div class="nav-group">edit</div><button class="nav-btn" data-tool="trim"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M14 10l7-7M8.2 15.8 12 12"/></svg></span><span class="nav-text">video trimmer</span></button><button class="nav-btn" data-tool="merge"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8M8 10h4m-2-2v4"/></svg></span><span class="nav-text">video merger</span></button><button class="nav-btn" data-tool="clean"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2m4-6v10m5-14v18m5-15v12m4-7v2"/></svg></span><span class="nav-text">audio cleaner</span></button><div class="nav-group">compress</div><button class="nav-btn" data-tool="compress"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-minimize-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polyline points="4 14 10 14 10 20" />
+  <polyline points="20 10 14 10 14 4" />
+  <line x1="14" x2="21" y1="10" y2="3" />
+  <line x1="3" x2="10" y1="21" y2="14" />
+</svg></span><span class="nav-text">video compressor</span></button><div class="nav-group">download</div><button class="nav-btn" data-tool="download"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-download"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="7 10 12 15 17 10" />
+  <line x1="12" x2="12" y1="15" y2="3" />
+</svg></span><span class="nav-text">video downloader</span></button>
+<div class="nav-group">image</div><button class="nav-btn" data-tool="pixel"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg></span><span class="nav-text">pixel art scaler</span></button><div class="nav-group">utilities</div><button class="nav-btn" data-tool="inspect"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 10v3m0-5v.1"/></svg></span><span class="nav-text">media inspector</span></button><button class="nav-btn" data-tool="upscale"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 16 8-8m-5 0h5v5"/></svg></span><span class="nav-text">image upscaler</span></button><button class="nav-btn" data-tool="gif"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-film"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M7 3v18" />
+  <path d="M3 7.5h4" />
+  <path d="M3 12h18" />
+  <path d="M3 16.5h4" />
+  <path d="M17 3v18" />
+  <path d="M17 7.5h4" />
+  <path d="M17 16.5h4" />
+</svg></span><span class="nav-text">gif maker</span></button><button class="nav-btn" data-tool="extract"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-audio-lines"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />
+</svg></span><span class="nav-text">audio extractor</span></button><button class="nav-btn" data-tool="word-finder"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5"/></svg></span><span class="nav-text">word finder</span></button><button class="nav-btn" data-tool="code-translator"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/></svg></span><span class="nav-text">code translator</span></button><div class="nav-group">app</div><button class="nav-btn" data-tool="preferences"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-settings"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+  <circle cx="12" cy="12" r="3" />
+</svg></span><span class="nav-text">settings</span></button></nav><div class="side-bottom"><button class="collapse" id="collapse" aria-label="collapse sidebar"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-panel-left-close"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+  <path d="m16 15-3-3 3-3" />
+</svg></span><span class="collapse-text">collapse sidebar</span></button></div></aside>
+<main><p class="eyebrow" id="category">convert</p><h1 id="title">universal converter</h1><p class="intro" id="description">convert video, audio and image files on your computer.</p><div class="content"><div class="workspace"><div id="local-tools">
+<section class="section"><div class="section-title"><h2>your files</h2><span class="hint">up to 2 gb per file</span></div><div class="drop" id="drop"><span class="drop-icon">⇧</span><strong>drop files here</strong><p>or <button type="button" id="browse">browse your computer</button></p><span class="hint" id="supported">video, audio and images supported</span><input id="files" type="file" multiple></div><div id="file-list"></div></section>
+<section class="section"><div class="section-title"><h2>settings</h2></div>
+<div class="tool-settings" data-settings="convert"><div class="grid"><div class="field"><label for="convert-format">output format</label><select id="convert-format"></select></div></div><p class="notice">output choices follow the detected file type.</p></div>
+<div class="tool-settings" data-settings="codec" hidden><div class="grid"><div class="field"><label for="codec-target">output codec</label><select id="codec-target"><option value="h264">h.264 / avc (mp4) · most compatible</option><option value="hevc">h.265 / hevc (mp4)</option><option value="vp9">vp9 (webm)</option></select></div></div><p class="notice">choose h.264 if your video won't play. keep the source resolution and frame rate, and save a new copy.</p></div>
+<div class="tool-settings" data-settings="batch" hidden><div class="grid"><div class="field"><label for="batch-mode">conversion settings</label><select id="batch-mode"><option value="individual">choose for each file</option><option value="shared">same format for all files</option></select></div><div class="field"><label for="batch-format">shared output format</label><select id="batch-format"></select></div></div><p class="notice">shared formats apply to files that support them.</p></div>
+<div class="tool-settings" data-settings="compress" hidden><div class="grid"><div class="field"><label for="target">target size (mb)</label><input id="target" type="number" min=".1" max="2048" step=".1" value="20"></div><div class="field"><label for="compress-resolution">maximum height</label><select id="compress-resolution" data-resolution></select></div><div class="field"><label for="video-bitrate">video bitrate cap (kbps, optional)</label><input id="video-bitrate" type="number" min="50" max="100000" placeholder="automatic for target"></div><div class="field"><label for="quality">compression quality</label><select id="quality"><option value="medium">balanced</option><option value="slow">higher quality · slower</option><option value="fast">faster</option></select></div></div><p class="notice">cpu encoding uses two passes. gpu encoding uses a bitrate target and may vary in size.</p></div>
+<div class="tool-settings" data-settings="gif" hidden><div class="grid"><div class="field"><label for="start">start time (seconds)</label><input id="start" type="number" min="0" step=".1" value="0"></div><div class="field"><label for="end">end time (seconds)</label><input id="end" type="number" min=".1" step=".1" placeholder="end of video"></div><div class="field"><label for="fps">frames per second <span id="fps-value">12</span></label><input id="fps" type="range" min="1" max="30" value="12"></div><div class="field"><label for="gif-resolution">maximum height</label><select id="gif-resolution" data-resolution></select></div><div class="field span2"><label for="loop">looping</label><select id="loop"><option value="forever">loop forever</option><option value="once">play once</option></select></div></div></div>
+<div class="tool-settings" data-settings="extract" hidden><div class="grid"><div class="field"><label for="audio-format">output format</label><select id="audio-format"></select></div><div class="field"><label for="audio-preset">quality preset</label><select id="audio-preset"><option value="low">low · 96 kbps</option><option value="standard">standard · 192 kbps</option><option value="high" selected>high · 320 kbps</option><option value="lossless">lossless · flac</option><option value="custom">custom</option></select></div><div class="field"><label for="audio-bitrate">bitrate (kbps)</label><input type="number" id="audio-bitrate" min="32" max="320" value="320"></div><div class="field"><label for="sample-rate">sample rate</label><select id="sample-rate"><option value="source">same as source</option><option value="22050">22.05 khz</option><option value="44100">44.1 khz</option><option value="48000">48 khz</option><option value="96000">96 khz</option></select></div><div class="field"><label for="channels">channels</label><select id="channels"><option value="source">same as source</option><option value="1">mono</option><option value="2">stereo</option></select></div></div><p class="notice">bitrate applies to lossy formats. wav and flac are lossless.</p></div>
+<div class="actions"><button class="primary" id="run">convert file</button><button class="secondary" id="zip" hidden>download all as zip</button></div><p class="notice error-text" id="global-error" role="status"></p><img id="gif-preview" class="preview" alt="your gif preview" hidden></section></div>
+
+<section class="section" id="code-translator-tool" hidden>
+  <div class="grid">
+    <div class="field"><label for="code-format">code format</label><select id="code-format">
+      <option value="morse">morse code</option><option value="base64">base64</option>
+      <option value="binary">binary</option><option value="hex">hexadecimal</option>
+      <option value="url">url encoding</option><option value="rot13">rot13</option><option value="atbash">atbash</option>
+    </select></div>
+    <div class="field"><label for="code-direction">direction</label><select id="code-direction">
+      <option value="encode">text → code</option><option value="decode">code → text</option>
+    </select></div>
+  </div>
+  <p class="notice" id="code-hint"></p>
+  <div class="grid code-panes">
+    <div class="field"><label id="code-input-label" for="code-input">plain text</label><textarea id="code-input" aria-describedby="code-hint code-status" placeholder="type or paste here…" spellcheck="false" autocapitalize="off" maxlength="1000000"></textarea></div>
+    <div class="field"><label id="code-output-label" for="code-output">morse code</label><textarea id="code-output" placeholder="result appears here…" readonly spellcheck="false"></textarea></div>
+  </div>
+  <div class="actions"><button type="button" class="secondary" id="code-swap">⇄ swap direction</button><button type="button" class="primary" id="code-copy" disabled>copy result</button><button type="button" class="secondary" id="code-clear">clear</button></div>
+  <p class="notice" id="code-status" role="status"></p>
+</section>
+<section class="section" id="preferences-tool" hidden>
+ <div class="section-title"><h2>app settings</h2></div>
+ <div class="toggle-row"><div class="toggle-copy"><strong>hardware acceleration</strong><p class="hint" id="hardware-status">checking available encoders…</p></div><label class="toggle"><input id="pref-hardware" type="checkbox" aria-label="hardware acceleration"><span></span></label></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="field"><label for="pref-encoder">preferred gpu encoder</label><select id="pref-encoder"><option value="auto">automatic · nvidia first</option><option value="nvenc">nvidia nvenc</option><option value="amf">amd amf</option><option value="qsv">intel quick sync</option></select></div>
+  <div class="field"><label for="pref-video">default video quality</label><select id="pref-video"><option value="high">high quality</option><option value="balanced">balanced</option><option value="small">smaller file</option></select></div>
+  <div class="field"><label for="pref-audio">default audio quality</label><select id="pref-audio"><option value="low">low · 96 kbps</option><option value="standard">standard · 192 kbps</option><option value="high">high · 320 kbps</option></select></div>
+  <div class="field span2"><label for="pref-folder">default download folder</label><input id="pref-folder" placeholder="leave empty to use your browser’s download folder" autocomplete="off"><p class="hint">enter an existing folder path on this pc. finished files save there automatically.</p></div>
+ </div>
+ <div class="toggle-row"><div class="toggle-copy"><strong>automatic temporary file cleanup</strong><p class="hint">remove this session’s temporary files when the app closes.</p></div><label class="toggle"><input id="pref-cleanup" type="checkbox" aria-label="automatic temporary file cleanup"><span></span></label></div>
+ <div class="actions"><button class="primary" id="save-preferences">save settings</button></div><p class="notice" id="preferences-status" role="status"></p>
+</section>
+<section class="section" id="download-tool" hidden><div class="grid download-options"><div class="field span2"><label for="link">video link</label><input id="link" type="url" placeholder="https://…" spellcheck="false"></div><div class="field"><label for="link-format">format</label><select id="link-format"><option value="mp4">MP4 video</option><option value="mp3">MP3 audio</option></select></div><div class="field" id="link-quality-field"><label for="link-quality">video quality</label><select id="link-quality"><option value="360">360p</option><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option></select></div><div class="field" id="link-fps-field"><label for="link-fps">frame rate</label><select id="link-fps"><option value="24">up to 24 fps</option><option value="30">up to 30 fps</option><option value="60" selected>up to 60 fps</option></select></div></div><p id="link-fps-note" class="notice">uses the best available source frame rate up to your choice.</p><div class="actions"><button class="primary" id="download">download</button><button class="danger" id="cancel-download" hidden>cancel</button><button id="tiktok-sign-in" hidden>sign in to tiktok</button></div><div id="download-progress" class="progress download-progress" role="progressbar" aria-label="download progress" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div><p class="notice" id="download-status" role="status"></p></section><section class="section" id="word-finder-tool" hidden>
+  <form id="wf-form">
+    <div class="field"><label for="wf-link">video link</label><input id="wf-link" type="url" required maxlength="2048" placeholder="YouTube, TikTok, Instagram or Facebook" autocomplete="off" spellcheck="false"></div>
+    <div class="actions"><button class="primary" id="wf-load">load transcript</button></div>
+  </form>
+  <div class="actions wf-sources">
+    <label class="secondary wf-import" for="wf-files">import audio or video</label>
+    <input id="wf-files" type="file" multiple accept="audio/*,video/*,.mkv,.flac,.opus,.aiff,.wma,.avi,.m4a" class="wf-sr">
+    <button class="secondary" id="wf-cancel" type="button" hidden>cancel</button>
+    <button class="link-button" id="wf-clear" type="button" hidden>clear results</button>
+  </div>
+  <progress id="wf-progress" max="1" aria-label="transcription progress" hidden></progress>
+  <p id="wf-status" class="notice" role="status"></p>
+  <div class="field wf-search"><label for="wf-query">search words or a phrase</label><input id="wf-query" type="text" maxlength="160" placeholder="I like dogs" autocomplete="off"><label class="wf-partial" for="wf-partial"><input type="checkbox" id="wf-partial"> partial matching <span class="hint">match anywhere in a word</span></label></div>
+  <p id="wf-meta" class="meta" hidden></p>
+  <div id="wf-results" class="wf-results"></div>
+  <section id="wf-transcript-section" class="wf-transcript-section" hidden>
+    <h2>transcripts</h2><p class="hint">select any word to play from its timestamp.</p>
+    <div id="wf-transcripts"></div>
+  </section>
+  <p id="wf-copy-status" class="wf-sr" role="status"></p>
+  <section id="wf-preview" class="wf-preview" hidden>
+    <div class="section-title"><h2 id="wf-preview-title">Preview</h2><button id="wf-close-preview" class="secondary" type="button">close</button></div>
+    <div id="wf-video"></div>
+    <a class="download-link" id="wf-watch" target="_blank" rel="noopener">open this moment on youtube</a>
+  </section>
+</section>
+
+<div id="media-tools" hidden></div><div id="pixel-tool" hidden></div></div>
+<aside class="section history"><div class="section-title"><h2>session history</h2><button class="link-button" id="clear-history">clear</button></div><p class="empty" id="history-empty">finished files will appear here.</p><div class="history-list" id="history-list"></div></aside></div></main></div>
+<script>
+const $ = id => document.getElementById(id);
+const isPhoneGateway=location.port === '8789';
+const requestId=()=>crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),(x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('');
+const newModes={trim:['edit','video trimmer','cut a section with a precise timeline.'],merge:['edit','video merger','join your clips in the order you want.'],clean:['edit','audio cleaner','remove background noise or separate vocals locally.'],inspect:['utilities','media inspector','see what is inside a media file.'],upscale:['utilities','image upscaler','restore detail at 2x or 4x with local ai.']};
+let mediaUI=null;
+window.setupConverterMedia=init=>{mediaUI=init({mount:$('media-tools'),recordHistory:job=>{history=history.filter(h=>h.id!==job.id);history.unshift(job.history||{name:job.outputName,id:job.id,size:job.outputSize,encoder:job.encoder});renderHistory();},saveOutput:(event,id,status)=>saveToPreferredFolder(event,id,status)});mediaUI.select(mode);};
+let pixelUI=null;
+window.setupConverterPixel=init=>{pixelUI=init({mount:$('pixel-tool'),recordHistory:(name,blob)=>{void distHistory('pixel',name,blob);const href=URL.createObjectURL(blob);history.unshift({name,href,size:blob.size});let count=0;history=history.filter(h=>{if(!h.href?.startsWith('blob:')||++count<=12)return true;URL.revokeObjectURL(h.href);return false;});renderHistory();}});pixelUI.select(mode==='pixel');};
+const modes={...newModes,'code-translator':['utilities','code translator','turn text into code and back without sending it anywhere.'],pixel:['image','pixel art scaler','resize your sprites without blurring or blending their pixels.'],'word-finder':['utilities','word finder','search spoken words in local clips and public video links.'],preferences:['app','settings','choose how the converter runs and where files are saved.'],codec:['convert','codec converter','change the video codec without changing your original file.'],convert:['convert','universal converter','convert video, audio and image files on your computer.'],batch:['convert','batch conversion','convert multiple files with shared or individual formats.'],compress:['compress','video compressor','make a video smaller while targeting the size you need.'],download:['download','video downloader','save an authorized video from youtube, tiktok, facebook, instagram or x as mp4 or mp3.'],gif:['utilities','gif maker','choose a clip and preview your animated gif before saving it.'],extract:['utilities','audio extractor','take the audio from a video and choose its output quality.']};
+let mode='convert',entries=[],history=[],linkController,previewUrl,appSettings={hardwareAcceleration:true,preferredEncoder:'auto',downloadFolder:'',videoQuality:'balanced',audioQuality:'high',autoCleanup:true};
+const supported={video:['mp4','mov','webm','avi','mkv'],audio:['mp3','wav','flac','aac','ogg','m4a'],image:['png','jpg','webp','bmp','tiff','ico']};
+const allFileTypes=$('files').accept='.mp4,.mov,.webm,.avi,.mkv,.mp3,.wav,.flac,.aac,.ogg,.m4a,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.ico';
+function options(select,values){select.replaceChildren(...values.map(v=>new Option(v,v)))}
+options($('batch-format'),Object.values(supported).flat());options($('audio-format'),supported.audio);
+for(const select of document.querySelectorAll('[data-resolution]'))select.innerHTML='<option value="source">same as source</option>'+[240,360,480,720,1080,1440,2160].map(n=>'<option value="'+n+'">'+n+'p</option>').join('');
+$('gif-resolution').value='480';
+function enhanceSelect(select){
+ const wrapper=document.createElement('div');wrapper.className='custom-select';
+ select.parentNode.insertBefore(wrapper,select);wrapper.append(select);select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+ const trigger=document.createElement('button');trigger.type='button';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ const label=document.querySelector('label[for="'+select.id+'"]');if(label)trigger.setAttribute('aria-label',label.textContent);
+ const list=document.createElement('div');list.className='options';list.setAttribute('role','listbox');wrapper.append(trigger,list);
+ function refresh(){
+  trigger.textContent=select.selectedOptions[0]?.textContent||'choose format';list.replaceChildren();
+  for(const opt of select.options){const b=document.createElement('button');b.type='button';b.textContent=opt.textContent;b.setAttribute('role','option');b.setAttribute('aria-selected',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));wrapper.classList.remove('open');trigger.setAttribute('aria-expanded','false');trigger.focus()};list.append(b)}
+ }
+ trigger.onclick=()=>{const open=!wrapper.classList.contains('open');document.querySelectorAll('.custom-select.open').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')});wrapper.classList.toggle('open',open);trigger.setAttribute('aria-expanded',String(open))};
+ trigger.onkeydown=e=>{if(e.key==='Escape'){wrapper.classList.remove('open');trigger.setAttribute('aria-expanded','false')}};
+ select.addEventListener('change',()=>setTimeout(()=>document.querySelectorAll('.custom-select select').forEach(x=>x._refresh()),0));select._refresh=refresh;new MutationObserver(refresh).observe(select,{childList:true,subtree:true});refresh();
+}
+document.querySelectorAll('.field select').forEach(enhanceSelect);
+document.addEventListener('click',e=>{if(!e.target.closest('.custom-select'))document.querySelectorAll('.custom-select.open').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')})});
+function formatSize(n){if(!Number.isFinite(n))return '';return n>=1048576?(n/1048576).toFixed(2)+' mb':(n/1024).toFixed(1)+' kb'}
+function selectTool(name){
+ if(name==="preferences"&&!isPhoneGateway)void loadHardwareStatus();
+ mode=name;const [category,title,desc]=modes[name];$('category').textContent=category;$('title').textContent=title;$('description').textContent=desc;
+ document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.toggle('active',b.dataset.tool===name);if(b.dataset.tool===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ document.querySelectorAll('.tool-settings').forEach(el=>el.hidden=el.dataset.settings!==name);
+ $('pixel-tool').hidden=name!=='pixel';pixelUI?.select(name==='pixel');$('local-tools').hidden=name==='pixel'||!!newModes[name]||['download','preferences','word-finder','code-translator'].includes(name);$('media-tools').hidden=!newModes[name];mediaUI?.select(name);$('code-translator-tool').hidden=name!=='code-translator';$('download-tool').hidden=name!=='download';$('word-finder-tool').hidden=name!=='word-finder';$('preferences-tool').hidden=name!=='preferences';
+ $('run').textContent=name==='gif'?'make preview':name==='batch'?'convert files':name==='compress'?'compress video':name==='extract'?'extract audio':name==='codec'?'convert video':'convert file';
+ $('supported').textContent=['compress','gif','extract','codec'].includes(name)?'choose a video file':'video, audio and images supported';
+ $('files').multiple=name==='batch';$('files').accept=name==='codec'?'video/*,.mkv,.hevc,.h265,.h264,.ts,.m4v':allFileTypes;$('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false');
+ entries=[];$('files').value='';$('file-list').replaceChildren();$('gif-preview').hidden=true;$('global-error').textContent='';updateActions();
+}
+document.querySelectorAll('.nav-btn').forEach(b=>{b.setAttribute('aria-label',modes[b.dataset.tool][1]);b.onclick=()=>selectTool(b.dataset.tool)});
+$('collapse').onclick=()=>$('layout').classList.toggle('collapsed');
+$('menu').onclick=()=>{const on=$('sidebar').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(on))};
+$('browse').onclick=()=>$('files').click();$('files').onchange=()=>addFiles([...$('files').files]);
+for(const name of ['dragenter','dragover'])$('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.add('drag')});
+for(const name of ['dragleave','drop'])$('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.remove('drag')});
+$('drop').addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+function addFiles(files){
+ if(mode!=='batch'){entries=[];$('file-list').replaceChildren();files=files.slice(0,1)}
+ for(const file of files){const e={file,state:'uploading',progress:0};entries.push(e);createRow(e);upload(e)}
+ $('files').value='';updateActions();
+}
+function createRow(e){
+ const row=document.createElement('div');row.className='file-row';e.row=row;
+ const thumb=document.createElement('div');thumb.className='thumb';thumb.textContent=e.file.name.split('.').pop().slice(0,4).toUpperCase();
+ if(e.file.type.startsWith('image/')){const img=document.createElement('img');img.className='thumb';img.alt='';img.src=URL.createObjectURL(e.file);img.onload=()=>URL.revokeObjectURL(img.src);row.append(img)}
+ else if(e.file.type.startsWith('video/')){
+  row.append(thumb);
+  const video=document.createElement('video');const url=URL.createObjectURL(e.file);video.preload='metadata';video.muted=true;
+  const cleanup=()=>URL.revokeObjectURL(url);
+  video.onloadeddata=()=>{try{const canvas=document.createElement('canvas');canvas.width=88;canvas.height=88;canvas.getContext('2d').drawImage(video,0,0,88,88);const img=document.createElement('img');img.className='thumb';img.alt='';img.src=canvas.toDataURL();thumb.replaceWith(img)}catch{}finally{cleanup()}};
+  video.onerror=cleanup;video.src=url;
+ }else row.append(thumb);
+ const body=document.createElement('div'),name=document.createElement('div');name.className='file-name';name.textContent=e.file.name;name.title=e.file.name;
+ const meta=document.createElement('div');meta.className='meta';meta.textContent=formatSize(e.file.size);
+ const status=document.createElement('div');status.className='status';status.setAttribute('role','status');
+ const progress=document.createElement('div');progress.className='progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');const bar=document.createElement('span');progress.append(bar);
+ body.append(name,meta,status,progress);const actions=document.createElement('div');actions.className='row-actions';row.append(body,actions);$('file-list').append(row);
+ Object.assign(e,{meta,status,bar,progressEl:progress,actions});renderRow(e);
+}
+function renderRow(e){
+ e.status.className='status '+(e.state==='error'?'error':e.state==='done'?'done':'');
+ let text=e.stage||e.state;
+ if(e.state==='uploading')text='uploading · '+e.progress+'%';
+ else if(e.state==='processing')text=(e.stage||'processing')+' · '+e.progress+'%';
+ else if(e.state==='ready')text='ready · '+(mode==='codec'&&e.kind!=='video'?'choose a video file':e.kind);
+ else if(e.state==='error')text=e.error||'could not process file';
+ else if(e.state==='done'){text='complete · '+formatSize(e.outputSize);if(e.tool==='compress')text+=' · '+((1-e.outputSize/e.file.size)*100).toFixed(1)+'% saved'}
+ if(e.encoder && ['processing','done','error','cancelled'].includes(e.state))text+=' · '+e.encoder;
+ if(e.fallbackReason && e.state==='done')text+=' · '+e.fallbackReason;
+ if(e.savedPath && e.state==='done')text+=' · saved to '+e.savedPath;
+ if(e.saveError && e.state==='done')text+=' · '+e.saveError;
+ if(mode==='codec'&&e.videoCodec)e.meta.textContent=formatSize(e.file.size)+' · source: '+e.videoCodec;
+ e.status.textContent=text;e.bar.style.width=(e.progress||0)+'%';e.progressEl.setAttribute('aria-valuenow',String(e.progress||0));e.actions.replaceChildren();
+ if(mode==='batch'&&e.outputs&&e.state!=='uploading'){const sel=document.createElement('select');sel.className='row-format';sel.setAttribute('aria-label','output format for '+e.file.name);for(const f of e.outputs)sel.add(new Option(f,f));sel.value=e.format||e.outputs[0];sel.onchange=()=>e.format=sel.value;e.actions.append(sel)}
+ if(e.state==='uploading'||e.state==='processing'){const cancel=document.createElement('button');cancel.textContent='cancel';cancel.onclick=()=>cancelEntry(e);e.actions.append(cancel)}
+ if(e.state==='done'){const a=document.createElement('a');a.textContent='save';a.href='/api/jobs/'+e.id+'/file';a.download=e.outputName;a.onclick=event=>saveToPreferredFolder(event,e.id,e.status);e.actions.append(a)}
+}
+function upload(e){
+ const x=new XMLHttpRequest();e.xhr=x;x.open('POST','/api/jobs');x.setRequestHeader('X-Converter','1');x.setRequestHeader('X-Filename',encodeURIComponent(e.file.name));
+ x.upload.onprogress=event=>{if(event.lengthComputable){e.progress=Math.round(event.loaded/event.total*100);renderRow(e)}};
+ x.onload=()=>{let data;try{data=JSON.parse(x.responseText)}catch{data={error:'server returned an invalid response'}}if(x.status>=200&&x.status<300){Object.assign(e,data);e.format=e.outputs[0];e.progress=0;if(mode==='convert')options($('convert-format'),e.outputs);if(mode==='gif'&&e.duration)$('end').value=Math.min(e.duration,10).toFixed(1)}else{e.state='error';e.error=data.error||'upload failed'}renderRow(e);updateActions()};
+ x.onerror=()=>{e.state='error';e.error='upload failed. check that the local app is running.';renderRow(e);updateActions()};
+ x.onabort=()=>{e.state='cancelled';e.stage='cancelled';renderRow(e);updateActions()};x.send(e.file);
+}
+async function cancelEntry(e){if(e.state==='uploading')e.xhr.abort();else if(e.id)await fetch('/api/jobs/'+e.id+'/cancel',{method:'POST',headers:{'X-Converter':'1'}})}
+function updateActions(){$('run').disabled=!entries.some(e=>['ready','done','error','cancelled'].includes(e.state)&&e.id&&(mode!=='codec'||e.kind==='video'));$('zip').hidden=mode!=='batch'||!entries.some(e=>e.state==='done')}
+$('fps').oninput=()=>$('fps-value').textContent=$('fps').value;
+$('audio-preset').onchange=()=>{const v=$('audio-preset').value;if(v==='lossless')$('audio-format').value='flac';else if(v!=='custom'){$('audio-bitrate').value={low:96,standard:192,high:320}[v];if(['flac','wav'].includes($('audio-format').value))$('audio-format').value='mp3'}};
+$('audio-bitrate').oninput=()=>{$('audio-preset').value='custom'};$('audio-format').onchange=()=>{$('audio-preset').value='custom'};
+function settingsFor(e){
+ if(mode==='codec')return{mode:'codec',codec:$('codec-target').value};
+ if(mode==='convert')return{mode:'convert',format:$('convert-format').value};
+ if(mode==='batch')return{mode:'convert',format:$('batch-mode').value==='shared'?$('batch-format').value:e.format};
+ if(mode==='compress')return{mode:'compress',target:$('target').value,resolution:$('compress-resolution').value,videoBitrate:$('video-bitrate').value,quality:$('quality').value};
+ if(mode==='gif')return{mode:'gif',start:$('start').value,end:$('end').value,fps:$('fps').value,resolution:$('gif-resolution').value,loop:$('loop').value};
+ return{mode:'extract',format:$('audio-format').value,bitrate:$('audio-bitrate').value,sampleRate:$('sample-rate').value,channels:$('channels').value};
+}
+$('run').onclick=async()=>{
+ $('global-error').textContent='';const selected=entries.filter(e=>e.id&&['ready','done','error','cancelled'].includes(e.state));
+ for(const e of selected){const settings=settingsFor(e);e.tool=mode;
+  if(mode==='batch'&&!e.outputs.includes(settings.format)){e.state='error';e.error='the shared format is not supported for this file';renderRow(e);continue}
+  try{const response=await fetch('/api/jobs/'+e.id+'/run',{method:'POST',headers:{'X-Converter':'1','Content-Type':'application/json'},body:JSON.stringify(settings)});const data=await response.json();if(!response.ok)throw new Error(data.error);Object.assign(e,data);renderRow(e);poll(e)}
+  catch(error){e.state='error';e.error=error.message;renderRow(e)}
+ }updateActions();
+};
+async function poll(e){
+ try{const response=await fetch('/api/jobs/'+e.id);const data=await response.json();Object.assign(e,data);renderRow(e);
+  if(e.state==='processing')setTimeout(()=>poll(e),500);
+  else if(e.state==='done'){history=history.filter(h=>h.id!==e.id);history.unshift(e.history||{name:e.outputName,id:e.id,size:e.outputSize,encoder:e.encoder});renderHistory();
+   if(e.tool==='gif'){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(await(await fetch('/api/jobs/'+e.id+'/file')).blob());$('gif-preview').src=previewUrl;$('gif-preview').hidden=false}
+  }
+ }catch{e.state='error';e.error='lost connection to the local app';renderRow(e)}updateActions();
+}
+let distEnabled=false;
+async function distHistory(action,name,blob){
+ if(isPhoneGateway)return;
+ try {
+  const base='/api/distribution/history';
+  if(action==='load'){const res=await fetch(base);if(!res.ok)return;const data=await res.json();distEnabled=true;history=data.records;renderHistory();}
+  if(action==='clear'&&distEnabled)await fetch(base+'/clear',{method:'POST',headers:{'X-Converter':'1'}});
+  if(action==='pixel'&&distEnabled){const res=await fetch(base,{method:'POST',headers:{'X-Converter':'1','X-Filename':encodeURIComponent(name)},body:blob});if(res.ok){const row=await res.json();const i=history.findIndex(x=>x.name===name&&x.href?.startsWith('blob:'));if(i>=0){URL.revokeObjectURL(history[i].href);history[i]=row;}else history.unshift(row);renderHistory();}}
+ }catch{}
+}
+void distHistory('load');
+function renderHistory(){
+ $('history-empty').hidden=!!history.length;$('history-list').replaceChildren();
+ for(const h of history){const item=document.createElement('div');item.className='history-item';const name=document.createElement('strong');name.textContent=h.name;name.title=h.name;const meta=document.createElement('span');meta.className='hint';meta.textContent=formatSize(h.size)+' · ';const a=document.createElement('a');a.className='download-link';a.href=h.href||'/api/jobs/'+h.id+'/file';a.download=h.name;a.textContent='save';if(!h.href)a.onclick=event=>saveToPreferredFolder(event,h.id,null);item.append(name,meta,a);$('history-list').append(item)}
+}
+$('clear-history').onclick=()=>{for(const h of history)if(h.href?.startsWith('blob:'))URL.revokeObjectURL(h.href);history=[];renderHistory();void distHistory('clear')};
+$('zip').onclick=async()=>{const button=$('zip');button.disabled=true;$('global-error').textContent='';try{const r=await fetch('/api/zip',{method:'POST',headers:{'X-Converter':'1','Content-Type':'application/json'},body:JSON.stringify({ids:entries.filter(e=>e.state==='done').map(e=>e.id)})});if(!r.ok)throw new Error((await r.json()).error);const saved=decodeURIComponent(r.headers.get('x-saved-path')||'');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='conversions.zip';if(saved)$('global-error').textContent='saved to '+saved;else a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){$('global-error').textContent=e.message}finally{button.disabled=false}};
+
+function transferDetails(speed,eta) {
+ const parts=[];
+ if(Number.isFinite(speed)&&speed>0){
+  const [size,unit]=speed>=1024**2?[speed/1024**2,'MiB/s']:speed>=1024?[speed/1024,'KiB/s']:[speed,'B/s'];
+  parts.push(size.toFixed(size<10?1:0)+' '+unit);
+ }
+ if(Number.isFinite(eta)&&eta>0){
+  const seconds=Math.ceil(eta),m=Math.floor(seconds/60),s=seconds%60;
+  parts.push((m?m+'m '+s+'s':s+'s')+' left');
+ }
+ return parts.length?' · '+parts.join(' · '):'';
+}
+function syncDownloadQuality(){
+ const mp4=$('link-format').value==='mp4';
+ $('link-quality-field').hidden=!mp4;
+ $('link-fps-field').hidden=!mp4;
+ $('link-fps-note').hidden=!mp4;
+ $('link-quality').disabled=!mp4||$('download').disabled;
+ $('link-fps').disabled=!mp4||$('download').disabled;
+ $('link-quality')._refresh?.();$('link-fps')._refresh?.();
+}
+$('link-format').addEventListener('change',syncDownloadQuality);
+function showDownloadProgress(stage, percentage, estimated = false, speed=null, eta=null) {
+ const bar = $('download-progress');
+ const status = $('download-status');
+ bar.hidden = false;
+ const known = typeof percentage === 'number' && Number.isFinite(percentage);
+ bar.classList.toggle('indeterminate', !known);
+ if (known) {
+  const value = Math.max(0, Math.min(100, Math.round(percentage)));
+  bar.querySelector('span').style.width = value + '%';
+  bar.setAttribute('aria-valuenow', String(value));
+  status.textContent = stage + ' · ' + (estimated ? 'about ' : '') + value + '%';
+ } else {
+  bar.querySelector('span').style.width = '';
+  bar.removeAttribute('aria-valuenow');
+  status.textContent = stage + '…';
+ }
+ status.textContent += transferDetails(speed,eta);
+}
+
+$('tiktok-sign-in').onclick=async()=>{
+ const button=$('tiktok-sign-in'),status=$('download-status');
+ button.disabled=true;
+ try {
+  const response=await fetch('/api/tiktok/sign-in',{method:'POST',headers:{'X-Converter':'1'}});
+  status.textContent=await response.text();
+ } catch { status.textContent='could not open the separate tiktok sign-in window'; }
+ finally { button.disabled=false; }
+};
+
+$('download').onclick=async()=>{
+ $('tiktok-sign-in').hidden=true;
+ const button=$('download'),status=$('download-status');
+ const downloadId=requestId();
+ let tracking=true;
+ let pollTimer;
+ button.disabled=true;
+ $('link-format').disabled=true;
+ syncDownloadQuality();
+ $('cancel-download').hidden=false;
+ linkController=new AbortController();
+ status.className='notice';
+ showDownloadProgress('starting',null);
+ async function poll() {
+  if (!tracking) return;
+  try {
+   const response=await fetch('/download-progress?id='+encodeURIComponent(downloadId),{cache:'no-store'});
+   if (!response.ok) throw new Error('progress not available');
+   const update=await response.json();
+   if (!tracking) return;
+   const labels={starting:'finding the video',preparing:'preparing the file',saving:'saving the file',transferring:'preparing the download'};
+   showDownloadProgress(labels[update.stage]||update.stage,update.percentage,update.estimated,update.speed,update.eta);
+  } catch {}
+  if (tracking) pollTimer=setTimeout(poll,400);
+ }
+ poll();
+ try {
+  const r=await fetch('/video',{method:'POST',headers:{'X-Converter':'1','X-Format':$('link-format').value,'X-Resolution':$('link-quality').value,'X-FPS':$('link-fps').value,'X-Download-Id':downloadId},body:$('link').value,signal:linkController.signal});
+  tracking=false;
+  clearTimeout(pollTimer);
+  if(r.status===428)$('tiktok-sign-in').hidden=false;
+  if(!r.ok)throw new Error(await r.text());
+  const name=decodeURIComponent(r.headers.get('x-filename')||'video.mp4');
+  const quality=r.headers.get('x-quality');
+  const saved=decodeURIComponent(r.headers.get('x-saved-path')||'');
+  if (saved) {
+   await r.body?.cancel();
+   showDownloadProgress('saved',100);
+   status.textContent=(quality?quality+' · ':'')+'saved to '+saved;
+  } else {
+   const total=Number(r.headers.get('content-length'));
+   const chunks=[];
+   let received=0,lastBytes=0,rate=0,lastAt=performance.now();
+   if (r.body) {
+    const reader=r.body.getReader();
+    while(true) {
+     const {done,value}=await reader.read();
+     if(done)break;
+     chunks.push(value);
+     received+=value.byteLength;
+     const now=performance.now(), elapsed=now-lastAt;
+     if(elapsed>=300 || (total>0&&received>=total)){
+      const sample=(received-lastBytes)*1000/Math.max(1,elapsed);
+      rate=rate ? rate*.6+sample*.4 : sample;
+      lastAt=now;lastBytes=received;
+      showDownloadProgress('sending to your browser',total>0?received/total*100:null,false,rate,total>received&&rate>0?(total-received)/rate:null);
+     }
+    }
+   } else chunks.push(new Uint8Array(await r.arrayBuffer()));
+   const blob=new Blob(chunks,{type:r.headers.get('content-type')||'application/octet-stream'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=name;a.textContent='save again';a.className='download-link';
+   showDownloadProgress('complete',100);
+   status.replaceChildren((quality?quality+' · ':'file ready · '),a);
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),3600000);
+  }
+ } catch(e) {
+  tracking=false;
+  clearTimeout(pollTimer);
+  $('download-progress').hidden=true;
+  status.className='notice error-text';
+  status.textContent=e.name==='AbortError'?'download cancelled':e.message;
+ } finally {
+  tracking=false;
+  clearTimeout(pollTimer);
+  button.disabled=false;
+  $('link-format').disabled=false;
+  syncDownloadQuality();
+  $('cancel-download').hidden=true;
+ }
+};
+$('cancel-download').onclick=()=>linkController?.abort();
+const clientId=requestId();
+function heartbeat(){fetch('/presence',{method:'POST',body:clientId}).catch(()=>{})}
+heartbeat();let presenceTimer=setInterval(heartbeat,20000);
+window.addEventListener('pagehide',()=>{clearInterval(presenceTimer);navigator.sendBeacon('/leave',clientId)});
+window.addEventListener('pageshow',e=>{if(e.persisted){heartbeat();presenceTimer=setInterval(heartbeat,20000)}});
+
+async function saveToPreferredFolder(event,id,status){
+ if(!appSettings.downloadFolder)return;
+ event.preventDefault();
+ try{
+  const response=await fetch('/api/jobs/'+id+'/save',{method:'POST',headers:{'X-Converter':'1'}});
+  const data=await response.json();if(!response.ok)throw new Error(data.error);
+  if(status)status.textContent='saved to '+data.savedPath;
+ }catch(error){if(status){status.className='status error';status.textContent=error.message}else alert(error.message)}
+}
+function applyPreferences(data){
+ appSettings=data.settings;
+ $('pref-hardware').checked=appSettings.hardwareAcceleration;
+ $('pref-cleanup').checked=appSettings.autoCleanup;
+ $('pref-folder').value=appSettings.downloadFolder;
+ for(const [id,value] of [['pref-encoder',appSettings.preferredEncoder],['pref-video',appSettings.videoQuality],['pref-audio',appSettings.audioQuality]]){$(id).value=value;$(id)._refresh?.()}
+ if(data.hardware)showHardwareStatus(data.hardware);
+ const preset=$("audio-preset");preset.value=appSettings.audioQuality;preset.dispatchEvent(new Event("change"));
+}
+function showHardwareStatus(hardware){
+ const available=hardware.encoders.filter(x=>x.available).map(x=>x.label);
+ const names=hardware.gpus.join(', ');
+ $('hardware-status').textContent=(names?names+' · ':'')+(available.length?'available: '+available.join(', '):'no compatible encoder detected · cpu will be used');
+}
+let hardwareLoad;
+function loadHardwareStatus(){
+ return hardwareLoad??=fetch('/api/settings').then(async response=>{
+   if(!response.ok)throw new Error('hardware check failed');
+   showHardwareStatus((await response.json()).hardware);
+ }).catch(()=>{
+   hardwareLoad=null;
+   $('hardware-status').textContent='hardware check unavailable.';
+ });
+}
+async function loadPreferences(){
+ try{const response=await fetch('/api/settings?hardware=0');if(!response.ok)throw new Error('could not load settings');applyPreferences(await response.json())}
+ catch(error){$('preferences-status').className='notice error-text';$('preferences-status').textContent=error.message}
+}
+$('save-preferences').onclick=async()=>{
+ const status=$('preferences-status');status.className='notice';status.textContent='saving…';
+ const value={hardwareAcceleration:$('pref-hardware').checked,preferredEncoder:$('pref-encoder').value,downloadFolder:$('pref-folder').value,videoQuality:$('pref-video').value,audioQuality:$('pref-audio').value,autoCleanup:$('pref-cleanup').checked};
+ try{const response=await fetch('/api/settings',{method:'POST',headers:{'X-Converter':'1','Content-Type':'application/json'},body:JSON.stringify(value)});const result=await response.json();if(!response.ok)throw new Error(result.error);applyPreferences(result);status.textContent='settings saved'}
+ catch(error){status.className='notice error-text';status.textContent=error.message}
+};
+if(isPhoneGateway){
+ const preferences=document.querySelector('[data-tool="preferences"]');
+ if(preferences) preferences.hidden=true;
+ $('save-preferences').disabled=true;
+ $('preferences-status').textContent='Settings can only be changed on the PC.';
+ $('hardware-status').textContent='Using the PC encoder settings.';
+}else{
+ loadPreferences();
+ const status=$('preferences-status');
+ const phone=document.createElement('a');phone.href='http://127.0.0.1:8790/pairing';phone.textContent='Show phone pairing code';phone.target='_blank';phone.rel='noopener';status.after(phone);
+}
+selectTool('convert');
+</script><script type="module" src="/code-translator-ui.mjs"></script><script type="module" src="/word-finder/ui.mjs"></script><script type="module">import {initMediaTools} from "/media-tools-ui.mjs"; window.setupConverterMedia(initMediaTools);</script><script type="module">import {initPixelScaler} from '/pixel/ui.mjs';window.setupConverterPixel(initPixelScaler);</script><script type="module" src="/release-ui.mjs"></script></body></html>

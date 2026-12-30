@@ -1,0 +1,65 @@
+{
+  "components": [
+    {
+      "id": "node",
+      "asset": "converter-node-24.13.0-win-x64.zip",
+      "kind": "zip",
+      "size": 34667113,
+      "sha256": "18038081a4535ef611a48e0a582d28604c118b6f1ae5e6e4d083ea09cb70aa1f",
+      "entry": "node.exe",
+      "expandedSize": 90099256
+    },
+    {
+      "id": "python",
+      "asset": "converter-python-3.13.15-win-x64.zip",
+      "kind": "zip",
+      "size": 94089030,
+      "sha256": "7c795c2e374c3f3e3585a1c219b2fc1e13b456b2fab5ca03519823b3dca94371",
+      "entry": "python.exe",
+      "expandedSize": 254448894
+    },
+    {
+      "id": "models",
+      "asset": "converter-models-v2.zip",
+      "kind": "zip",
+      "size": 620347490,
+      "sha256": "7ddd4f4449170c14249592822d6440b7d5f3a240a185d5607112db7cf58d00c9",
+      "expandedSize": 620346310
+    },
+    {
+      "id": "ffmpeg",
+      "asset": "ffmpeg-9.0.2-essentials_build.zip",
+      "kind": "zip",
+      "size": 114768076,
+      "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+      "entry": "ffmpeg-9.0.2-essentials_build/bin",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
+      "expandedSize": 329221735
+    },
+    {
+      "id": "ytdlp",
+      "asset": "yt-dlp.exe",
+      "kind": "file",
+      "size": 23634477,
+      "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5",
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp.exe"
+    },
+    {
+      "id": "uvr",
+      "asset": "UVR-MDX-NET-Inst_HQ_3.onnx",
+      "kind": "file",
+      "size": 66759214,
+      "sha256": "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc",
+      "url": "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Inst_HQ_3.onnx"
+    },
+    {
+      "id": "pyav",
+      "asset": "av-19.0.2-cp312-abi3-win_amd64.whl",
+      "kind": "zip",
+      "size": 28150949,
+      "sha256": "3ce5a1d7b916d13c16ac58f1756f0fee4af2d53f02bc1403e18550b50d375a22",
+      "url": "https://files.pythonhosted.org/packages/32/5a/743a83666ded197df8b9957e2800bef9a39d52b23be2ca211bbd14b5fb22/av-19.0.2-cp312-abi3-win_amd64.whl",
+      "expandedSize": 70663753
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+name: Build and publish Windows stable
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verify without publishing, or publish with explicit approval
+        required: true
+        type: choice
+        default: verify
+        options:
+          - verify
+          - publish
+      version:
+        description: Stable semver (for example 1.0.1)
+        type: string
+        required: true
+      approval:
+        description: Type "publish vVERSION" only when publishing; use verify otherwise
+        type: string
+        required: true
+      notes:
+        description: Public release notes
+        type: string
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: converter-windows-stable
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require explicit stable release approval
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+          APPROVAL: ${{ inputs.approval }}
+          PUBLIC_NOTES: ${{ inputs.notes }}
+        run: |
+          if ($env:VERSION -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'Enter a stable version.' }
+          if ($env:MODE -cnotin @('verify','publish')) { throw 'Unrecognized release mode.' }
+          if ($env:MODE -ceq 'publish' -and $env:APPROVAL -cne "publish v$env:VERSION") { throw 'Version was not explicitly approved.' }
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'release-notes.md'),$env:PUBLIC_NOTES,[Text.UTF8Encoding]::new($false))
+      - name: Verify the application and signed update interface
+        shell: pwsh
+        run: |
+          node --test release-support.test.mjs tests/code-translator.test.mjs tests/download-info.test.mjs tests/pixel-core.test.mjs tests/word-finder.test.mjs tests/word-finder-local.test.mjs tests/word-finder-social.test.mjs tests/word-finder-transcript.test.mjs
+          if ($LASTEXITCODE) { throw 'Release regression failed.' }
+      - name: Fetch and verify the previously approved portable runtimes
+        shell: pwsh
+        env:
+          BASELINE_RELEASE: ${{ vars.COMPONENT_BASELINE_RELEASE }}
+        run: |
+          if ($env:BASELINE_RELEASE -notmatch '^v\d+\.\d+\.\d+$') { throw 'Set COMPONENT_BASELINE_RELEASE to a verified public release tag.' }
+          $dir=Join-Path $env:RUNNER_TEMP 'runtime-components'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          Copy-Item -LiteralPath components/component-lock.json -Destination "$dir\component-lock.json"
+          $lock=(Get-Content "$dir\component-lock.json" -Raw | ConvertFrom-Json)
+          foreach ($c in $lock.components) {
+            if (!$c.url) {
+              if ($c.asset -notmatch '^[\w.-]+\.zip$') { throw 'Invalid component asset name.' }
+              $base='https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download'
+              # Reuse the exact signed v1.0.2 model archive so existing installs keep it.
+              $componentRelease = if ($c.id -ceq 'models' -and $c.asset -ceq 'converter-models-v2.zip') { 'v1.0.2' } else { $env:BASELINE_RELEASE }
+              Invoke-WebRequest -UseBasicParsing "$base/$componentRelease/$($c.asset)" -OutFile (Join-Path $dir $c.asset)
+              if ((Get-FileHash -LiteralPath (Join-Path $dir $c.asset)).Hash.ToLowerInvariant() -ne $c.sha256) { throw 'Runtime component failed SHA-256 verification.' }
+            }
+          }
+      - name: Package and sign the requested release
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          if (!$env:RELEASE_SIGNING_KEY) { throw 'RELEASE_SIGNING_KEY is not configured in this repository.' }
+          ./Build-WindowsRelease.ps1 -Version $env:VERSION -ComponentManifest "$env:RUNNER_TEMP\runtime-components\component-lock.json" -Notes "$env:RUNNER_TEMP\release-notes.md" -OutDir "$env:RUNNER_TEMP\converter-release"
+      - name: Run updater transaction regression
+        shell: pwsh
+        run: |
+          node installer/installer-qa.mjs
+          if ($LASTEXITCODE) { throw 'Installer transaction verification failed.' }
+      - name: Smoke-test the actual signed package before publishing
+        shell: pwsh
+        run: |
+          $pkg=Join-Path $env:RUNNER_TEMP 'converter-release'
+          $upstream=Join-Path $env:RUNNER_TEMP 'converter-upstream'
+          New-Item -ItemType Directory -Path $upstream | Out-Null
+          $manifest=(Get-Content -LiteralPath "$pkg\manifest.json" -Raw | ConvertFrom-Json)
+          foreach ($c in $manifest.components) {
+            if ($c.url) {
+              if ($c.asset -notmatch '^[\w.-]+$' -or ([uri]$c.url).Scheme -ne 'https') { throw 'Invalid upstream asset.' }
+              $file=Join-Path $upstream $c.asset
+              Invoke-WebRequest -UseBasicParsing $c.url -OutFile $file
+              if ((Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant() -ne $c.sha256) { throw 'Upstream checksum did not verify.' }
+            }
+          }
+          node packaged-fixture-qa.mjs $pkg $upstream
+          if ($LASTEXITCODE) { throw 'Actual portable package smoke test failed.' }
+      - name: Publish only finalized release assets
+        if: inputs.mode == 'publish'
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if (!$env:GH_TOKEN) { throw 'The repository-scoped GITHUB_TOKEN was not available.' }
+          $repo=$env:GITHUB_REPOSITORY
+          $tag='v'+$env:VERSION
+          $files=@(Get-ChildItem -LiteralPath "$env:RUNNER_TEMP\converter-release" -File | Where-Object { $_.Name -match '^(?:[A-Za-z0-9._-]+\.zip|Install\.ps1|manifest\.json|manifest\.sig|SHA256SUMS\.txt)$' } | ForEach-Object FullName)
+          if ($files.Count -lt 5) { throw 'Missing verified release artifacts.' }
+          gh release create $tag --repo $repo --draft --title "Converter O'Matic $env:VERSION" --notes-file "$env:RUNNER_TEMP\release-notes.md" @files
+          if ($LASTEXITCODE) { throw 'Could not create or populate the draft release.' }
+          gh release edit $tag --repo $repo --draft=false --latest
+          if ($LASTEXITCODE) { throw 'Could not finalize the verified draft release.' }

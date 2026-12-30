@@ -1,0 +1,11 @@
+*.dpapi
+*.zip
+*.key
+*.pfx
+*.log
+settings.json
+node_modules/
+data/
+state/
+dist/
+candidate-*/
