@@ -28,7 +28,6 @@ No cloud processing, paid API keys or subscription required.
 <details open>
 <summary><strong>01 / Quick start - install &amp; update</strong></summary>
 
-> [!TIP]
 > **One PowerShell command installs, updates, and launches the latest signed stable build.** No developer tools or GitHub account required.
 
 Copy the entire line into Windows PowerShell:
