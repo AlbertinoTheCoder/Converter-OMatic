@@ -3,6 +3,7 @@ import {pixelWebp,busyPixel} from './pixel-webp.mjs';
 import { parseResolution, parseDownloadFps, videoArgs, parseProgress } from './download-info.mjs';
 import { getSettings, saveOutput } from './hardware.mjs';
 import { toolbox, activeJobs } from './toolbox.mjs';
+import {workflows,workflowBusy} from './workflow-server.mjs';
 import http from 'node:http';
 import {localWordFinder,localWordsBusy} from './word-finder-local.mjs';
 import {wordFinder,wordFinderBusy} from './word-finder.mjs';
@@ -40,6 +41,8 @@ const wordScripts = new Map([
   ['/code-translator-ui.mjs', fs.readFileSync(new URL('./code-translator-ui.mjs', import.meta.url))],
   ['/release-ui.mjs', fs.readFileSync(new URL('./release-ui.mjs',import.meta.url))],
   ['/media-tools-ui.mjs',fs.readFileSync(new URL('./media-tools-ui.mjs',import.meta.url))],
+  ['/workflow-core.mjs', fs.readFileSync(new URL('./workflow-core.mjs',import.meta.url))],
+  ['/workflow-ui.mjs', fs.readFileSync(new URL('./workflow-ui.mjs',import.meta.url))],
   ['/word-finder/core.mjs', fs.readFileSync(new URL('./word-finder-core.mjs',import.meta.url))],
   ['/word-finder/ui.mjs', fs.readFileSync(new URL('./word-finder-ui.mjs',import.meta.url))]
 ]);
@@ -121,7 +124,7 @@ function runDownloader(args, signal, progress) {
 }
 
 let busy = false, draining=false;
-const isIdle=()=>!busy&&!wordFinderBusy()&&!localWordsBusy()&&!activeJobs()&&!busyPixel()&&!busyRelease();
+const isIdle=()=>!busy&&!wordFinderBusy()&&!localWordsBusy()&&!activeJobs()&&!workflowBusy()&&!busyPixel()&&!busyRelease();
 const clients = new Map();
 let lastActivity = Date.now() + 110_000;
 const server = http.createServer(async (req, res) => {
@@ -170,6 +173,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (await localWordFinder(req,res,origin)) return;
   if (await wordFinder(req,res,origin)) return;
+  if (await workflows(req, res, origin)) return;
   if (await toolbox(req, res, origin)) return;
   if (req.method === 'POST' && (req.url === '/presence' || req.url === '/leave')) {
     if (req.headers.origin !== origin) return reply(res, 403, 'invalid origin');
@@ -340,7 +344,7 @@ setInterval(() => {
   for (const [id, seen] of clients) {
     if (now - seen > 120_000) clients.delete(id);
   }
-  if (!phoneMode && !busy && !wordFinderBusy() && !localWordsBusy() && !activeJobs() && clients.size === 0 && now - lastActivity > 10_000) {
+  if (!phoneMode && !busy && !wordFinderBusy() && !localWordsBusy() && !activeJobs() && !workflowBusy() && clients.size === 0 && now - lastActivity > 10_000) {
     server.close();
   }
 }, 2_000).unref();

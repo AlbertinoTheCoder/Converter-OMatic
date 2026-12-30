@@ -2,7 +2,7 @@ import {archiveOutput} from './release-support.mjs';
 import {mediaModes,probeMedia,runMediaTool,createPreview} from './media-tools.mjs';
 import { chooseEncoder, detectHardware, getSettings, saveSettings, saveOutput } from './hardware.mjs';
 import fs from 'node:fs';
-import { mkdir, mkdtemp, rm, stat, readdir, copyFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, stat, readdir, copyFile, link } from 'node:fs/promises';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pipeline } from 'node:stream/promises';
@@ -11,6 +11,10 @@ import { join, basename } from 'node:path';
 
 const run = promisify(execFile);
 const jobs = new Map();
+// Work done for a workflow. It has no page of its own and is not saved until the chain ends.
+const steps = new Set();
+const modelBusy = () => [...jobs.values(),...steps].some(j=>j.state==='processing'&&j.localModel);
+const usesModel = settings => settings?.mode==='upscale'||(settings?.mode==='clean'&&['vocals','instrumental'].includes(settings.operation));
 let zipActive=0;
 const root = await mkdtemp(join(tmpdir(), 'converter-toolbox-'));
 const maxBytes = 2 * 1024 ** 3;
@@ -270,6 +274,7 @@ async function convert(job, options) {
     }
   }
   job.outputSize = (await stat(job.output)).size;
+  if (job.step) return;
   if (mode !== 'gif') {
     try { if (!process.argv.includes('--phone')) job.savedPath = await saveOutput(job.output,job.outputName); }
     catch (error) { job.saveError = error.message; }
@@ -281,13 +286,14 @@ async function convert(job, options) {
 }
 
 async function startMediaTool(job,settings) {
-  const sources=settings.mode==='merge'?settings.ids.map(id=>jobs.get(id)):[job];
+  const sources=job.sources??(settings.mode==='merge'?settings.ids.map(id=>jobs.get(id)):[job]);
   for(const source of sources)source.touched=Date.now();
   const controller=job.controller;
   const gpu=getSettings().hardwareAcceleration;
   const videoOutput=['merge','trim'].includes(settings.mode)&&settings.method!=='lossless'&&settings.format!=='webm';
   await runMediaTool(job,settings,{sources,gpu,signal:controller.signal,encoder:videoOutput?await chooseEncoder():null});
   controller.signal.throwIfAborted();
+  if(job.step)return;
   try { if(!process.argv.includes('--phone')&&!process.env.CONVERTER_QA_PORT)job.savedPath=await saveOutput(job.output,job.outputName); }
   catch(e){job.saveError=e.message;}
   job.history=await archiveOutput(job.output,job.outputName);
@@ -312,6 +318,60 @@ async function sendMedia(req,res,path,name){
   res.writeHead(req.headers.range?206:200,headers);
   if(!size){res.end();return;}
   await pipeline(fs.createReadStream(path,{start,end}),res);
+}
+export const uploadedJob = id => { const job = jobs.get(id); return job?.media && !job.result ? job : null; };
+// Runs one tool on a file for a workflow, with the same code as the tool's own page.
+export async function runStep({name,input,sources,prepare,signal,onStart}) {
+  signal.throwIfAborted();
+  const id = crypto.randomUUID(), dir = join(root,'step-'+id);
+  await mkdir(dir);
+  const job = {id,dir,name,input,step:true,state:'processing',stage:'reading file',progress:0,cancelled:false,controller:new AbortController()};
+  const abort = () => { job.cancelled = true; job.controller.abort(); job.proc?.kill(); };
+  signal.addEventListener('abort',abort,{once:true});
+  steps.add(job);
+  onStart(job);
+  try {
+    job.size = (await stat(input)).size;
+    await inspect(job);
+    if (sources) {
+      job.sources = sources.map(s => ({name:s.name,input:s.path}));
+      for (const source of job.sources) await inspect(source);
+    }
+    signal.throwIfAborted();
+    const settings = prepare(job);
+    job.state = 'processing';
+    if (usesModel(settings)) {
+      while (modelBusy()) {
+        job.stage = 'waiting for another local model job';
+        await new Promise(resolve => setTimeout(resolve,250));
+        signal.throwIfAborted();
+      }
+      job.localModel = true;
+    }
+    await (mediaModes.has(settings.mode) ? startMediaTool : convert)(job,settings);
+    signal.throwIfAborted();
+    if (!job.outputSize) throw new Error('the result was empty');
+    job.progress = 100;
+    return job;
+  } catch (error) {
+    await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(() => {});
+    throw error;
+  } finally { signal.removeEventListener('abort',abort); steps.delete(job); }
+}
+// Turns the end of a workflow into a normal finished job, so saving, previews and zip work as usual.
+export async function addResult(source,name) {
+  const id = crypto.randomUUID(), dir = join(root,id), outputName = cleanName(name);
+  const output = join(dir,'result.'+outputName.split('.').pop());
+  await mkdir(dir);
+  try {
+    await link(source,output).catch(() => copyFile(source,output));
+    const job = {id,dir,name:outputName,outputName,output,input:output,result:true,state:'done',stage:'complete',progress:100,outputSize:(await stat(output)).size,touched:Date.now()};
+    try { if (!process.argv.includes('--phone')) job.savedPath = await saveOutput(output,outputName); }
+    catch (error) { job.saveError = error.message; }
+    job.history = await archiveOutput(output,outputName);
+    jobs.set(id,job);
+    return publicJob(job);
+  } catch (error) { await rm(dir,{recursive:true,force:true}); throw error; }
 }
 export function activeJobs() { return [...jobs.values()].some(j => ['uploading','processing'].includes(j.state)||j.previews?.size)||zipActive>0; }
 export async function toolbox(req, res, origin) {
@@ -360,9 +420,9 @@ export async function toolbox(req, res, origin) {
       if (!['ready','done','error','cancelled'].includes(job.state)) { json(res,409,{error:'job is already running'}); return true; }
       const settings = await readJson(req);
       if(settings?.mode==='merge'&&(!Array.isArray(settings.ids)||settings.ids.length<2||settings.ids.length>20||!settings.ids.includes(job.id)||new Set(settings.ids).size!==settings.ids.length||settings.ids.some(id=>!jobs.get(id)?.media)))throw new Error('choose two to twenty uploaded video clips');
-      if(['upscale','clean'].includes(settings?.mode)&&(settings.mode==='upscale'||settings.operation!=='noise')&&[...jobs.values()].some(j=>j.state==='processing'&&j.localModel))throw new Error('another local model is running. wait for it to finish or cancel it first');
+      if((settings?.mode==='upscale'||(settings?.mode==='clean'&&settings.operation!=='noise'))&&modelBusy())throw new Error('another local model is running. wait for it to finish or cancel it first');
       job.state='processing';job.progress=0;job.error=null;job.cancelled=false;job.savedPath='';job.saveError='';job.controller=new AbortController();
-      job.localModel=settings?.mode==='upscale'||(settings?.mode==='clean'&&['vocals','instrumental'].includes(settings.operation));
+      job.localModel=usesModel(settings);
       const execute=mediaModes.has(settings?.mode)?startMediaTool:convert;
       execute(job,settings).catch(e=>{job.state=job.cancelled?'cancelled':'error';job.stage=job.state;job.error=job.cancelled?null:e.message;}).finally(()=>{job.controller=null;job.localModel=false;});
       json(res,202,publicJob(job)); return true;
@@ -398,7 +458,7 @@ export async function toolbox(req, res, origin) {
     }
     if (parts[1] === 'zip' && req.method === 'POST') {
       const { ids } = await readJson(req);
-      if (!Array.isArray(ids) || !ids.length || ids.length > 100) throw new Error('select completed files');
+      if (!Array.isArray(ids) || !ids.length || ids.length > 500) throw new Error('select completed files');
       const selected = ids.map(id => jobs.get(id));
       if (selected.some(j => !j || j.state !== 'done')) throw new Error('some files are not ready');
       const dir = await mkdtemp(join(root,'zip-'));

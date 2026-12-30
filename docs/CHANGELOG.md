@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added **Workflow Builder**: drag tools onto a canvas, connect them into a chain and run it on one file or a batch of up to 100.
+- Save, open, rename, copy and delete workflows. Four ready-made examples are included.
+- See progress on every step, cancel at any time, and get a clear reason for each file that could not be processed.
+- Branch into several results, or join a batch into one video. Original files are never changed.
+
 ## 1.0.6
 
 - Added local **Codec Converter** with H.264 / AVC MP4, H.265 / HEVC MP4 and VP9 WebM targets.
