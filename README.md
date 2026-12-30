@@ -24,7 +24,9 @@ No cloud processing, paid API keys or subscription required.
 
 ---
 
-## Quick start
+<a name="quick-start"></a>
+<details open>
+<summary><strong>01 / Quick start - install &amp; update</strong></summary>
 
 > [!TIP]
 > **One PowerShell command installs, updates, and launches the latest signed stable build.** No developer tools or GitHub account required.
@@ -41,7 +43,11 @@ The command verifies the pinned bootstrap via SHA-256, then checks the signed ma
 
 Already installed? Use **Settings → Check for updates**, or run the same command again. Existing settings and media history are preserved.
 
-## What's inside
+</details>
+
+<a name="whats-inside"></a>
+<details>
+<summary><strong>02 / All 15 tools</strong></summary>
 
 <img src="media/readme-modules.png" width="100%" alt="Four module cards: convert, edit, restore and find">
 
@@ -63,7 +69,11 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 | | Audio extractor | Extract audio with output quality controls. |
 | | Code translator | Offline Morse, Base64, binary, hex, URL encoding, ROT13 and Atbash. |
 
-## In action
+</details>
+
+<a name="in-action"></a>
+<details>
+<summary><strong>03 / Screenshots &amp; animated demos</strong></summary>
 
 <table>
   <tr>
@@ -88,7 +98,11 @@ All demos and screenshots in this gallery show the actual application. The anima
 
 ---
 
-## Built for local workflows
+</details>
+
+<a name="built-for-local-workflows"></a>
+<details>
+<summary><strong>04 / Local processing &amp; security</strong></summary>
 
 <table>
 <tr>
@@ -98,7 +112,11 @@ All demos and screenshots in this gallery show the actual application. The anima
 </tr>
 </table>
 
-## Requirements
+</details>
+
+<a name="requirements"></a>
+<details>
+<summary><strong>05 / System requirements</strong></summary>
 
 - Windows 10 or 11 (64-bit) and a modern browser.
 - Internet connection for initial installation, update checks and downloading authorized online media.
@@ -106,7 +124,11 @@ All demos and screenshots in this gallery show the actual application. The anima
 - Optional DirectX 12-compatible GPU for supported AI tools. Word Finder can use NVIDIA CUDA with compatible CUDA 12 cuBLAS and cuDNN 9 libraries (not bundled); otherwise it uses the CPU.
 - Optional Google Chrome for the dedicated TikTok sign-in fallback.
 
-## Source & development
+</details>
+
+<a name="source--development"></a>
+<details>
+<summary><strong>06 / Source &amp; development</strong></summary>
 
 One repository now contains the application source, documentation and signed stable distributions.
 
@@ -125,9 +147,15 @@ Converter-OMatic/
 
 The release workflow uses GitHub Actions' repository-scoped token, not a personal access token. Release signing credentials stay encrypted, outside the source.
 
-## Feedback
+</details>
+
+<a name="feedback"></a>
+<details>
+<summary><strong>07 / Feedback &amp; support</strong></summary>
 
 Found a bug? [Open an issue](https://github.com/AlbertinoTheCoder/Converter-OMatic/issues/new) with your app version, Windows version, affected tool and exact error. Please don't upload private media or account information.
+
+</details>
 
 <div align="center">
 
