@@ -496,26 +496,30 @@ function Stop-BackendSafely{
   throw 'Media jobs are still active. The update was not installed.'
 }
 function Path-Quote([string]$Text){return ("'"+$Text.Replace("'","''")+"'")}
-function Bootstrap-Invoke([string]$LauncherMode,[switch]$Preview){
+function Bootstrap-Invoke([string]$LauncherMode,[string[]]$Hashes,[switch]$Preview){
   $q=Path-Quote $updater
-  $hash=File-Sha256 $updater
-  $command='$ErrorActionPreference=''Stop'';$p='+$q+';$s=[Security.Cryptography.SHA256]::Create();try{$h=[BitConverter]::ToString($s.ComputeHash([IO.File]::ReadAllBytes($p))).Replace(''-'','''')}finally{$s.Dispose()};if($h -cne '''+$hash+'''){throw ''Converter O''''Matic installer changed unexpectedly.''};& ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -Mode '+$LauncherMode+' -InstallRoot '+(Path-Quote $Root)+' -BootstrapPath $p'
+  $hash=$Hashes -join ''','''
+  $command='$ErrorActionPreference=''Stop'';$p='+$q+';$s=[Security.Cryptography.SHA256]::Create();try{$h=[BitConverter]::ToString($s.ComputeHash([IO.File]::ReadAllBytes($p))).Replace(''-'','''')}finally{$s.Dispose()};if(@('''+$hash+''') -cnotcontains $h){throw ''Converter O''''Matic installer changed unexpectedly.''};& ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -Mode '+$LauncherMode+' -InstallRoot '+(Path-Quote $Root)+' -BootstrapPath $p'
   if($Preview){$command+=' -IncludePrerelease'}
   if($script:testFeed -and $NoBrowser){$command+=' -NoBrowser'}
   return [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
 }
-function Set-Launcher($Manifest){
-  if([IO.File]::Exists($updater)){}else{
-    if(!$BootstrapPath -or ![IO.File]::Exists($BootstrapPath)){throw 'The verified bootstrap path was not supplied.'}
-
-    Atomic-Text $updater ([IO.File]::ReadAllText($BootstrapPath,$utf8))
-  }
-  $launch=Bootstrap-Invoke 'Launch'
-  $update=Bootstrap-Invoke 'Update'
-  $preview=Bootstrap-Invoke 'Update' -Preview
-  $cancel=Bootstrap-Invoke 'Cancel'
-  $remove=Bootstrap-Invoke 'Uninstall'
-  $vbs=@(
+function Bytes-Sha256([byte[]]$Bytes){
+  $s=[Security.Cryptography.SHA256]::Create()
+  try{return [BitConverter]::ToString($s.ComputeHash($Bytes)).Replace('-','')}finally{$s.Dispose()}
+}
+function Launcher-Trusts([string]$Text,[string]$Hash){
+  $m=[regex]::Match($Text,'Case "launch": action = "([A-Za-z0-9+/=]+)"')
+  if(!$m.Success){return $false}
+  try{return [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($m.Groups[1].Value)).Contains("'"+$Hash+"'")}catch{return $false}
+}
+function Launcher-Text([string[]]$Hashes){
+  $launch=Bootstrap-Invoke 'Launch' $Hashes
+  $update=Bootstrap-Invoke 'Update' $Hashes
+  $preview=Bootstrap-Invoke 'Update' $Hashes -Preview
+  $cancel=Bootstrap-Invoke 'Cancel' $Hashes
+  $remove=Bootstrap-Invoke 'Uninstall' $Hashes
+  return (@(
     'Option Explicit',
     'Dim shell, mode, action, powershell, style',
     'Set shell = CreateObject("WScript.Shell")',
@@ -532,8 +536,56 @@ function Set-Launcher($Manifest){
     '  Case Else: WScript.Quit 2',
     'End Select',
     'shell.Run Chr(34) & powershell & Chr(34) & " -NoProfile -NonInteractive -EncodedCommand " & action, style, False'
-  )
-  Atomic-Text (Join-Path $Root 'Start.vbs') ($vbs -join [Environment]::NewLine)
+  ) -join [Environment]::NewLine)
+}
+function Set-Launcher($Manifest){
+  $vbsFile=Join-Path $Root 'Start.vbs'
+  $oldUpdater=$null;$oldVbs=$null
+  if([IO.File]::Exists($updater)){$oldUpdater=[IO.File]::ReadAllBytes($updater)}
+  if([IO.File]::Exists($vbsFile)){$oldVbs=[IO.File]::ReadAllText($vbsFile,$utf8)}
+  $newUpdater=$oldUpdater
+  if($Mode -eq 'Install' -or $null -eq $oldUpdater){
+    if(!$BootstrapPath -or ![IO.File]::Exists($BootstrapPath)){throw 'The verified bootstrap path was not supplied.'}
+    $newUpdater=$utf8.GetBytes([IO.File]::ReadAllText($BootstrapPath,$utf8))
+  }
+  $newHash=Bytes-Sha256 $newUpdater
+  $oldHash=if($null -ne $oldUpdater){Bytes-Sha256 $oldUpdater}else{''}
+  $replace=$newHash -cne $oldHash
+  # While Update.ps1 is swapped, Start.vbs accepts both versions, so an interruption cannot break the launcher.
+  # The old version is accepted only if the existing launcher already trusted it.
+  $bridge=if($replace -and $oldHash -and $null -ne $oldVbs -and (Launcher-Trusts $oldVbs $oldHash)){Launcher-Text @($oldHash,$newHash)}else{$null}
+  try{
+    if($replace){
+      if($bridge){Atomic-Text $vbsFile $bridge}
+      Atomic-Text $updater ($utf8.GetString($newUpdater))
+    }
+    Atomic-Text $vbsFile (Launcher-Text @($newHash))
+    Set-Shortcut $Manifest
+  }catch{
+    $failure=$_
+    # Restore a working pair in the same safe order. Without a trusted old pair, the new files stay.
+    try{
+      if($bridge){
+        Atomic-Text $vbsFile $bridge
+        Atomic-Text $updater ($utf8.GetString($oldUpdater))
+      }
+      if($null -ne $oldVbs -and ($bridge -or !$replace)){Atomic-Text $vbsFile $oldVbs}
+    }catch{}
+    throw $failure
+  }
+}
+function Same-File([string]$A,[string]$B){
+  if(!$A -or !$B){return $false}
+  if($A -eq $B){return $true}
+  # A shortcut can report the long form of a path that was given in its short 8.3 form.
+  try{$fso=New-Object -ComObject Scripting.FileSystemObject;return $fso.GetFile($A).ShortPath -eq $fso.GetFile($B).ShortPath}catch{return $false}
+}
+function Own-Shortcut($Link){
+  $vbsFile=Join-Path $Root 'Start.vbs'
+  if($Link.Arguments -eq ('"'+$vbsFile+'"')){return $true}
+  return (!$Link.Arguments -and (Same-File $Link.TargetPath $vbsFile))
+}
+function Set-Shortcut($Manifest){
   $parts=Check-ComponentSet $Manifest
   $ico=Join-Path ([IO.Path]::GetDirectoryName($parts.app)) 'converter.ico'
   if([IO.File]::Exists($ico)){[IO.File]::Copy($ico,(Join-Path $Root 'converter.ico'),$true)}
@@ -543,11 +595,11 @@ function Set-Launcher($Manifest){
   $shell=New-Object -ComObject WScript.Shell
   $link=Local-ShortcutPath $desk
   $lnk=$shell.CreateShortcut($link)
-  if([IO.File]::Exists($link) -and $lnk.Arguments -ne ('"'+(Join-Path $Root 'Start.vbs')+'"')){
+  if([IO.File]::Exists($link) -and !(Own-Shortcut $lnk)){
       Write-Host 'An existing shortcut was kept. The new shortcut is named Converter O''Matic (installed).'
       $link=Join-Path $desk "Converter O'Matic (installed).lnk"
       $lnk=$shell.CreateShortcut($link)
-      if([IO.File]::Exists($link) -and $lnk.Arguments -ne ('"'+(Join-Path $Root 'Start.vbs')+'"')){throw 'An unrelated shortcut already uses both Converter O''Matic names.'}
+      if([IO.File]::Exists($link) -and !(Own-Shortcut $lnk)){throw 'An unrelated shortcut already uses both Converter O''Matic names.'}
   }
   $lnk.TargetPath=Join-Path $env:SystemRoot 'System32\wscript.exe'
   $lnk.Arguments='"'+(Join-Path $Root 'Start.vbs')+'"'
@@ -578,7 +630,7 @@ function Remove-App{
     if($desk){$shell=New-Object -ComObject WScript.Shell
       foreach($name in @("Converter O'Matic.lnk","Converter O'Matic (installed).lnk")){
         $path=Join-Path $desk $name
-        if([IO.File]::Exists($path) -and $shell.CreateShortcut($path).Arguments -eq ('"'+(Join-Path $Root 'Start.vbs')+'"')){[IO.File]::Delete($path)}
+        if([IO.File]::Exists($path) -and (Own-Shortcut $shell.CreateShortcut($path))){[IO.File]::Delete($path)}
       }
     }
   }

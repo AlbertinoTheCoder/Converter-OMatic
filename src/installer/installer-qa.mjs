@@ -83,8 +83,8 @@ const feed=createServer((q,r)=>{
 feed.listen(0,'127.0.0.1');await once(feed,'listening');base='http://127.0.0.1:'+feed.address().port;
 const powershell=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
 const quoted=s=>"'"+s.replaceAll("'","''")+"'";
-function launch(mode,extra=''){
- const command="& ([ScriptBlock]::Create([IO.File]::ReadAllText("+quoted(bootstrap)+"))) -Mode "+mode+" -InstallRoot "+quoted(installed)+" -BootstrapPath "+quoted(bootstrap)+" -NoBrowser "+extra;
+function launch(mode,extra='',script=bootstrap){
+ const command="& ([ScriptBlock]::Create([IO.File]::ReadAllText("+quoted(script)+"))) -Mode "+mode+" -InstallRoot "+quoted(installed)+" -BootstrapPath "+quoted(script)+" -NoBrowser "+extra;
  const c=spawn(powershell,['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(command,'utf16le').toString('base64')],{windowsHide:true,env:{...process.env,PATH:join(process.env.SystemRoot,'System32'),PSModulePath:join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','Modules'),CONVERTER_DIST_TEST_DESKTOP:desktop}});
  let output='';c.stdout.on('data',d=>output+=d);c.stderr.on('data',d=>output+=d);
  return new Promise((res,rej)=>{const t=setTimeout(()=>{c.kill();rej(new Error('fixture timed out\\n'+output));},85000);c.on('error',rej);c.on('exit',code=>{clearTimeout(t);setTimeout(()=>res({code,output}),100);});});
@@ -104,6 +104,20 @@ async function stop(){
 
  try{const {port,token}=await mark();await fetch('http://127.0.0.1:'+port+'/api/distribution/shutdown',{method:'POST',headers:{'X-Converter-Launch':token}});}catch{}
 }
+// Start.vbs and Update.ps1 are only usable as a pair: every launcher action must carry the hash of the updater.
+async function ensurePair(expected){
+ const updater=await readFile(join(installed,'Update.ps1')),vbs=await readFile(join(installed,'Start.vbs'),'utf8'),hash=sha(updater).toUpperCase();
+ const actions=[...vbs.matchAll(/action = "([A-Za-z0-9+\/=]+)"/g)].map(m=>Buffer.from(m[1],'base64').toString('utf16le'));
+ assert.equal(actions.length,5);
+ for(const action of actions)assert.deepEqual(action.match(/'[0-9A-F]{64}'/g),["'"+hash+"'"]);
+ if(expected!==undefined)assert.equal(updater.toString('utf8'),expected);
+}
+async function shortcut(path,target,args=''){
+ const value=s=>quoted(s);
+ await exec(powershell,['-NoProfile','-NonInteractive','-Command','$l=(New-Object -ComObject WScript.Shell).CreateShortcut('+value(path)+');$l.TargetPath='+value(target)+';$l.Arguments='+value(args)+';$l.Save()'],{windowsHide:true});
+}
+const exists=path=>readFile(path).then(()=>true,()=>false);
+const viaShortcut=mode=>exec('wscript.exe',[join(installed,'Start.vbs'),mode],{windowsHide:true,timeout:5000});
 const success=r=>assert.equal(r.code,0,r.output);
 const failure=(r,rx)=>{assert.notEqual(r.code,0,r.output);assert.match(r.output,rx);};
 try {
@@ -160,13 +174,63 @@ try {
  success(await inflight);
  assert.equal((await status()).stage,'cancelled');
  await ensureVersion('1.0.1');
+ // An install made by an older bootstrap gets the new updater, and launch and update still work through Start.vbs.
+ const current=await readFile(bootstrap,'utf8'),legacy=current+'\n# legacy bootstrap\n',legacyFile=join(temp,'Install.legacy.ps1'),other=join(desktop,"Converter O'Matic (installed).lnk");
+ await writeFile(legacyFile,legacy,'utf8');
+ const vbsPath=join(installed,'Start.vbs'),updaterPath=join(installed,'Update.ps1');
+ const makeLegacy=async()=>{await unlink(updaterPath);await unlink(vbsPath);success(await launch('Install','',legacyFile));await ensurePair(legacy);};
+ setRelease('1.0.1',a1);
+ await ensurePair(current);
+ const pair=await readFile(vbsPath,'utf8');
+ success(await launch('Install'));await ensurePair(current);
+ assert.equal(await readFile(vbsPath,'utf8'),pair);
+ success(await launch('Install','',updaterPath));await ensurePair(current);
+ await makeLegacy();
+ success(await launch('Update'));await ensurePair(legacy);
+ success(await launch('Install'));await ensurePair(current);
+ assert.equal(await readFile(vbsPath,'utf8'),pair);
+ await stop();await pause(450);
+ const beforeLaunch=await mark();
+ await viaShortcut('launch');
+ await waitFor(async()=>(await mark()).pid!==beforeLaunch.pid,'launcher did not start after the updater was replaced');
+ await ensureVersion('1.0.1');
+ const a4=await zip('app','app-103.zip',{'server.mjs':appSource+'\n// v1.0.3'});
+ setRelease('1.0.3',a4);
+ await viaShortcut('update');
+ await waitFor(async()=>(await status()).stage==='complete'&&(await pointer()).version==='1.0.3','update through the launcher did not finish',60000);
+ await ensureVersion('1.0.3');await ensurePair(current);
+ console.log('older updater replaced, unchanged reinstall, launch and update through the new pair passed');
+
+ // Failures keep the old pair: a broken release, and a shortcut step that fails after the files were swapped.
+ await makeLegacy();
+ const legacyVbs=await readFile(vbsPath,'utf8');
+ setRelease('1.0.4',a2);
+ failure(await launch('Install'),/previous version restored/i);
+ await ensurePair(legacy);assert.equal(await readFile(vbsPath,'utf8'),legacyVbs);
+ setRelease('1.0.3',a4);
+ await shortcut(link,process.execPath,'one');await shortcut(other,process.execPath,'two');
+ failure(await launch('Install'),/unrelated shortcut already uses both/i);
+ await ensurePair(legacy);assert.equal(await readFile(vbsPath,'utf8'),legacyVbs);
+ await ensureVersion('1.0.3');
+ await unlink(other);
+ console.log('failed installs kept the older launcher and updater working');
+
+ // An unrelated shortcut is kept. A shortcut that opens Start.vbs directly is ours and gets no duplicate.
+ const unrelated=sha(await readFile(link));
+ success(await launch('Install'));await ensurePair(current);
+ assert.equal(sha(await readFile(link)),unrelated);assert.ok(await exists(other));
+ await unlink(other);await unlink(link);await shortcut(link,vbsPath);
+ success(await launch('Install'));
+ assert.ok(!await exists(other));assert.ok(await exists(link));
+ console.log('unrelated and direct shortcuts passed');
  const stable=await mark();await stop();
  await pause(450);
  await new Promise(resolve=>feed.close(resolve));
  await exec('wscript.exe',[join(installed,'Start.vbs')],{windowsHide:true,timeout:5000});
- await waitFor(async()=>{const m=await mark();return m.pid!==stable.pid&&m.version==='1.0.1';},'launcher did not restart offline');
- await ensureVersion('1.0.1');
+ await waitFor(async()=>{const m=await mark();return m.pid!==stable.pid&&m.version==='1.0.3';},'launcher did not restart offline');
+ await ensureVersion('1.0.3');
  console.log('interruption, cancellation and offline hidden shortcut target passed');
+ await unlink(link);await shortcut(link,vbsPath);
  success(await launch('Uninstall'));
  await assert.rejects(readFile(link),{code:'ENOENT'});
  assert.deepEqual(await read('data/settings.json'),{hardwareAcceleration:false,theme:'lime'});
