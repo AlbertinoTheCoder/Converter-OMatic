@@ -33,20 +33,20 @@ No cloud processing, paid API keys or subscription required.
 Copy the entire line into Windows PowerShell:
 
 ~~~powershell
-$p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.6/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '4855D07CAD39FAD52E33A44D7CF485A37B6A393E7448967893174C3389CD44C8'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+$p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.7/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '382FD3EE224295E794D1CF492F167C1E3EFD02C65B8E7B73914AEA0CBE8C6874'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
 ~~~
 
 **01** Paste the command &nbsp; → &nbsp; **02** Wait for the verified components &nbsp; → &nbsp; **03** Open Converter O'Matic from the desktop
 
 The command verifies the pinned bootstrap via SHA-256, then checks the signed manifest for the latest stable version. It installs the local backend and adds a desktop shortcut. The first download is about 1 GB, including offline AI models; future updates reuse unchanged files.
 
-Already installed? Use **Settings → Check for updates**, or run the same command again. Existing settings and media history are preserved.
+Already installed? Run the same command again to update. If you first installed 1.0.7 or later, **Settings → Check for updates** works too; older installs still look for updates at the project's previous address. Existing settings and media history are preserved.
 
 </details>
 
 <a name="whats-inside"></a>
 <details>
-<summary><strong>02 / All 15 tools</strong></summary>
+<summary><strong>02 / All 16 tools</strong></summary>
 
 <img src="docs/media/readme-modules.png" width="100%" alt="Four module cards: convert, edit, restore and find">
 
@@ -55,6 +55,7 @@ Already installed? Use **Settings → Check for updates**, or run the same comma
 | **CONVERT** | Universal converter | Convert video, audio and images; extract MP3, WAV, FLAC, AAC, OGG or M4A from video. |
 | | Codec converter | Convert to H.264 / AVC MP4, H.265 / HEVC MP4 or VP9 WebM without overwriting the original. |
 | | Batch conversion | Queue multiple files with shared or individual formats. |
+| **AUTOMATE** | Workflow builder | Chain tools on a canvas and run them on one file or a batch of up to 100. |
 | **EDIT** | Video trimmer | Cut precisely with lossless or frame-accurate options. |
 | | Video merger | Join clips in order, even when their formats differ. |
 | | Audio cleaner | Remove background noise or separate vocals and instrumental tracks locally. |
