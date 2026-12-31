@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.10
 
 - Sprite ZIPs now stay in the history after the app restarts.
 
