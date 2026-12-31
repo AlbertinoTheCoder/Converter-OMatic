@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.7
 
 - Added **Workflow Builder**: drag tools onto a canvas, connect them into a chain and run it on one file or a batch of up to 100.
 - Save, open, rename, copy and delete workflows. Four ready-made examples are included.
