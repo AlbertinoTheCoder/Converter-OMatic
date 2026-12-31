@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8
+
+- Added a **workflows** group to the sidebar. Every saved workflow has its own page where you can see its steps, add files, follow the run and save the results.
+- **Edit** on a workflow page opens it in the builder. Unsaved work in the builder is never replaced without asking.
+- A running workflow is marked in the sidebar and keeps going while you use other tools.
+- Fixed **Check for updates** on older installs: run the install command once, and later updates work from the app again.
+- The installer no longer adds a second desktop shortcut when one already opens the app.
+
 ## 1.0.7
 
 - Added **Workflow Builder**: drag tools onto a canvas, connect them into a chain and run it on one file or a batch of up to 100.

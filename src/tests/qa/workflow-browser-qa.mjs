@@ -31,7 +31,7 @@ try{
  const files=(...names)=>w.locator('input[type=file]').setInputFiles(names.map(n=>join(dir,n)));
  const finished=()=>w.locator('[data-cancel]').waitFor({state:'hidden',timeout:40000});
  await page.goto(origin);await page.locator('[data-tool=workflow]').click();
- assert.equal(await page.locator('#title').textContent(),'workflow builder');await page.waitForTimeout(300);await shot('1-empty');
+ assert.equal(await page.locator('#title').textContent(),'workflow builder');await page.waitForTimeout(300);await shot('1-empty');assert.equal(await page.locator('.nav-hint').textContent(),'saved workflows appear here');
  assert.ok(await w.locator('[data-run]').isDisabled());
 
  // Clicking tools builds a connected chain between input and result.
@@ -39,6 +39,7 @@ try{
  // Drag a tool from the list onto the line between two nodes.
  await page.waitForTimeout(450);
  const p=await mid(node('trim video').locator('.out')),q=await mid(node('extract audio').locator('.in'));
+ await w.locator('[data-add=codec]').scrollIntoViewIfNeeded();
  await drag(await mid(w.locator('[data-add=codec]')),[(p[0]+q[0])/2,(p[1]+q[1])/2]);
  assert.equal(await wires(),4);assert.equal((await titles()).length,5);
  // A connection that does not fit is refused with a reason.
@@ -100,6 +101,52 @@ try{
  for(const width of [1100,390]){await page.setViewportSize({width,height:844});await page.waitForTimeout(250);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflows at '+width);await w.getByRole('button',{name:'fit to view'}).click();await page.waitForTimeout(400);await shot('8-width-'+width);}
  // Other tools still open normally afterwards.
  await page.setViewportSize({width:1440,height:1000});await page.locator('[data-tool=convert]').click();assert.ok(await page.locator('#local-tools').isVisible());assert.ok(await w.isHidden());assert.ok(await page.locator('.history').isVisible());
+ // Saved workflows have their own page in the sidebar.
+ const nav=page.locator('#workflow-list .nav-btn'),names=()=>nav.locator('.nav-text').allTextContents(),pages=page.locator('#workflow-page'),mine=pages.locator('.fx-page:visible'),title=()=>page.locator('#title').textContent();
+ const builder=page.locator('[data-tool=workflow]'),store=(name,graph)=>page.evaluate(async([name,graph])=>{const r=await fetch('/api/workflows',{method:'POST',headers:{'X-Converter':'1','Content-Type':'application/json'},body:JSON.stringify({name,graph})});if(!r.ok)throw new Error(await r.text());return (await r.json()).id;},[name,graph]);
+ const pageRun=()=>mine.locator('[data-cancel]').waitFor({state:'hidden',timeout:40000}),pageFiles=(...list)=>mine.locator('input[type=file]').setInputFiles(list.map(n=>join(dir,n)));
+ assert.deepEqual(await names(),['voice notes']);
+ await nav.first().click();assert.equal(await title(),'voice notes');assert.ok(await w.isHidden());
+ assert.deepEqual(await mine.locator('.fx-step strong').allTextContents(),['input files','trim video','change codec','extract audio','save result']);await shot('9-page');
+ await pageFiles('holiday.mp4','beach.mp4','photo.png');await mine.locator('[data-files] .status.error',{hasText:'this is an image file'}).waitFor();
+ await mine.locator('[data-run]:enabled').click();await mine.locator('[data-cancel]').waitFor();await pageRun();
+ assert.match(await mine.locator('[data-why]').textContent(),/finished with problems\. 2 results ready/);assert.equal(await mine.locator('[data-errors] li').count(),1);
+ const one=page.waitForEvent('download');await mine.locator('[data-results] a').first().click();assert.equal((await one).suggestedFilename(),'holiday-output.wav');
+ const all=page.waitForEvent('download');await mine.locator('[data-zip]').click();assert.equal((await all).suggestedFilename(),'workflow-results.zip');await shot('10-page-done');
+ // Edit asks before it replaces unsaved work, and keeps it when the answer is no.
+ await builder.click();await w.getByRole('button',{name:'new',exact:true}).click();if(await dialog.isVisible())await dialog.locator('[data-yes]').click();
+ await add('gif');const unsaved=await titles();
+ await nav.first().click();await mine.getByRole('button',{name:'edit'}).click();assert.equal(await title(),'workflow builder');await dialog.waitFor();assert.match(await dialog.locator('p').first().textContent(),/discard them to edit "voice notes"/);await shot('11-discard');
+ await dialog.locator('[data-no]').click();assert.deepEqual(await titles(),unsaved);
+ await nav.first().click();await mine.getByRole('button',{name:'edit'}).click();await dialog.locator('[data-yes]').click();await page.waitForFunction(()=>document.querySelector('.fx-name').value==='voice notes');
+ // Unsaved edits to the same workflow survive a visit to its page.
+ await node('extract audio').click({position:{x:80,y:20}});await w.locator('[data-field=format] select').selectOption('flac');await nav.first().click();
+ assert.match(await mine.locator('.fx-step',{hasText:'extract audio'}).textContent(),/wav/);await mine.getByRole('button',{name:'edit'}).click();assert.ok(!await dialog.isVisible());assert.match(await node('extract audio').textContent(),/flac/);
+ // Saving, renaming, copying and deleting update the sidebar at once.
+ await w.getByRole('button',{name:'save',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.fx-dirty').textContent==='saved');await nav.first().click();assert.match(await mine.locator('.fx-step',{hasText:'extract audio'}).textContent(),/flac/);
+ await builder.click();await name.fill('sound <b>check</b>');await name.press('Enter');await w.locator('.fx-note',{hasText:'renamed'}).waitFor();assert.deepEqual(await names(),['sound <b>check</b>']);
+ await w.getByRole('button',{name:'save a copy'}).click();await dialog.locator('input').fill('another');await dialog.locator('[data-yes]').click();await dialog.waitFor({state:'hidden'});assert.deepEqual(await names(),['another','sound <b>check</b>']);
+ await w.getByRole('button',{name:'open',exact:true}).click();await menu.getByRole('button',{name:'delete another'}).click();await dialog.locator('[data-yes]').click();await dialog.waitFor({state:'hidden'});assert.deepEqual(await names(),['sound <b>check</b>']);await page.keyboard.press('Escape');
+ // A run stays with its workflow while other pages are open, and after a reload.
+ const chain=(...types)=>({nodes:['input',...types,'output'].map((type,i)=>({id:'n'+i,type,x:i*240,y:100,params:type==='codec'?{codec:'hevc'}:{}})),edges:[...types,'output'].map((_,i)=>({from:'n'+i,to:'n'+(i+1)}))});
+ await store('slow one',chain('codec'));await store('broken',{nodes:chain('trim').nodes,edges:[]});await page.reload();
+ const slow=page.locator('#workflow-list .nav-btn[title="slow one"]'),broken=page.locator('#workflow-list .nav-btn[title=broken]');
+ await broken.click();assert.ok(await mine.locator('[data-run]').isDisabled());assert.match(await mine.locator('.fx-issues').textContent(),/trim video has nothing connected.*edit this workflow to fix it/);await page.waitForTimeout(500);await shot('12-broken');
+ await slow.click();await pageFiles('long.mp4');await mine.locator('[data-run]:enabled').click();await page.locator('#workflow-list .nav-btn.busy[title="slow one"]').waitFor();
+ await page.waitForFunction(()=>parseInt(document.querySelector('.fx-page:not([hidden]) .fx-step[data-state=running] .fx-run i')?.style.width)>0,null,{timeout:20000});await shot('13-page-running');
+ await page.locator('#workflow-list .nav-btn[title^=sound]').click();assert.equal(await mine.locator('.fx-step[data-state]').count(),0);await pageFiles('beach.mp4');await mine.locator('[data-why]',{hasText:'"slow one" is still running'}).waitFor();assert.ok(await mine.locator('[data-run]').isDisabled());
+ await builder.click();assert.equal(await w.locator('.fx-node[data-state]').count(),0);
+ await w.getByRole('button',{name:'open',exact:true}).click();await menu.getByRole('button',{name:'delete slow one'}).click();await w.locator('.fx-note',{hasText:'is running'}).waitFor();
+ await page.reload();await page.locator('#workflow-list .nav-btn.busy[title="slow one"]').click();await mine.locator('[data-cancel]').click();await pageRun();assert.match(await mine.locator('[data-why]').textContent(),/cancelled\. nothing was saved/);assert.equal(await page.locator('.nav-btn.busy').count(),0);
+ // Long names, long lists, the collapsed sidebar and small screens.
+ const long='every holiday clip we ever filmed, trimmed and turned into tiny sound files 2026';
+ await store(long,chain('trim','extract'));for(let i=1;i<=12;i++)await store('batch '+String(i).padStart(2,'0'),chain('gif'));await page.reload();
+ await page.setViewportSize({width:1440,height:900});await page.locator('.nav-more',{hasText:'show all 16'}).waitFor();assert.equal(await nav.count(),6);await page.locator('.nav-more').click();assert.equal(await nav.count(),16);
+ await page.locator('#workflow-list .nav-btn[title^="every holiday"]').click();assert.equal(await title(),long);await page.waitForTimeout(500);await shot('14-many');
+ const pill=await page.evaluate(()=>{const a=document.querySelector('.nav-pill').getBoundingClientRect(),b=document.querySelector('.nav-btn.active').getBoundingClientRect();return Math.abs(a.top-b.top);});assert.ok(pill<2,'highlight is off by '+pill);
+ await page.locator('.nav-more').click();assert.equal(await nav.count(),7);await page.locator('#collapse').click();await page.waitForTimeout(500);await shot('15-collapsed');await page.locator('#collapse').click();
+ for(const width of [1100,390]){await page.setViewportSize({width,height:844});await page.waitForTimeout(450);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workflow page overflows at '+width);await shot('16-page-'+width);}
+ await page.locator('#menu').click();await page.waitForTimeout(450);await shot('17-phone-menu');
  assert.deepEqual(problems,[]);console.log('workflow browser qa passed');
 }catch(e){await browser.contexts()[0]?.pages()[0]?.screenshot({path:join(shots,'failure.png')});console.error(problems);throw e;}
 finally{await browser.close();const gone=once(child,'exit');child.kill();await gone;await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{});}

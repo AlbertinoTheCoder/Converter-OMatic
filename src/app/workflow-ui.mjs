@@ -1,6 +1,6 @@
-import {MAX_FILES,MAX_NODES,blankGraph,checkFiles,connectProblem,defaults,groups,normalizeGraph,starters,tools,typeNames,validate} from '/workflow-core.mjs';
+import {MAX_FILES,MAX_NODES,blankGraph,checkFiles,connectProblem,defaults,groups,normalizeGraph,order,starters,tools,typeNames,validate} from '/workflow-core.mjs';
 
-const W=202,PORT_Y=31,STEP=240,SIDE=262,DRAFT='converter-workflow-draft';
+const W=202,PORT_Y=31,STEP=240,SIDE=262,DRAFT='converter-workflow-draft',OWNER='converter-workflow-run';
 const paths={
  input:'<path d="M4 5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 13h6m-2.5-2.5L14 13l-2.5 2.5"/>',
  output:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
@@ -31,8 +31,8 @@ const css=`
 #layout:has(#workflow-tool:not([hidden])) .content{grid-template-columns:minmax(0,1fr)}
 #layout:has(#workflow-tool:not([hidden])) .history{display:none}
 #layout:has(#workflow-tool:not([hidden])) .intro{margin-bottom:20px}
-#workflow-tool [hidden]{display:none!important}
-#workflow-tool svg{width:17px;height:17px;display:block}
+#workflow-tool [hidden],#workflow-page [hidden]{display:none!important}
+#workflow-tool svg,#workflow-page svg{width:17px;height:17px;display:block}
 .fx-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:relative}
 .fx-name{flex:1 1 180px;max-width:340px;min-width:0;background:transparent;border:1px solid transparent;border-radius:9px;color:#f2f7f3;font-weight:750;font-size:17px;padding:7px 10px;transition:background .15s,border-color .15s}
 .fx-name:hover,.fx-name:focus{background:#0b100d;border-color:#3a4a42}
@@ -68,16 +68,16 @@ const css=`
 .fx-node.muted{opacity:.38}.fx-node.target{border-color:var(--lime)}
 .fx-head{display:flex;align-items:center;gap:9px;height:38px}.fx-badge{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#25331c;color:var(--lime);flex:none}
 .fx-title{min-width:0;flex:1;line-height:1.25}.fx-title strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx-title span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fx-mark{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:#4b2e37;color:var(--red)}#workflow-tool .fx-mark svg{width:14px;height:14px;stroke-width:2.6}
-.fx-node[data-state=done] .fx-mark{background:var(--lime);color:#192111}
+.fx-mark{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:#4b2e37;color:var(--red)}.fx-head .fx-mark svg{width:14px!important;height:14px!important;stroke-width:2.6}
+:is(.fx-node,.fx-step)[data-state=done] .fx-mark{background:var(--lime);color:#192111}
 .fx-port{position:absolute;top:${PORT_Y-13}px;width:26px;height:26px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:crosshair;touch-action:none}
 .fx-port:before{content:'';width:12px;height:12px;border-radius:50%;background:#0b100d;border:2px solid #84988c;transition:transform .15s,background .15s,border-color .15s}
 .fx-port:hover:before,.fx-node.target .fx-port.in:before{transform:scale(1.35);border-color:var(--lime);background:var(--lime)}.fx-port.linked:before{border-color:var(--lime)}
 .fx-port.in{left:-14px}.fx-port.out{right:-14px}
 .fx-run{margin-top:7px;font-size:12px;color:var(--muted)}.fx-run span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx-run .bar{height:4px;background:#28332d;border-radius:4px;overflow:hidden;margin-top:5px}.fx-run i{display:block;height:100%;width:0;background:var(--lime);transition:width .4s cubic-bezier(.3,.7,.3,1)}
 .fx-run i.wait{width:35%!important;animation:download-wait 1.4s ease-in-out infinite}
-.fx-node[data-state=running]{border-color:var(--lime)}.fx-node[data-state=error],.fx-node[data-state=partial]{border-color:var(--red)}.fx-node[data-state=error] .bar i{background:var(--red)}
-.fx-node[data-state=skipped],.fx-node[data-state=cancelled]{opacity:.6}.fx-node[data-state=error] .fx-run span,.fx-node[data-state=partial] .fx-run span{color:var(--red)}
+:is(.fx-node,.fx-step)[data-state=running]{border-color:var(--lime)}:is(.fx-node,.fx-step)[data-state=error],:is(.fx-node,.fx-step)[data-state=partial]{border-color:var(--red)}:is(.fx-node,.fx-step)[data-state=error] .bar i{background:var(--red)}
+:is(.fx-node,.fx-step)[data-state=skipped],:is(.fx-node,.fx-step)[data-state=cancelled]{opacity:.6}:is(.fx-node,.fx-step)[data-state=error] .fx-run span,:is(.fx-node,.fx-step)[data-state=partial] .fx-run span{color:var(--red)}
 .fx-cut{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;border:1px solid var(--lime);background:#0b100d;color:var(--lime);display:grid;place-items:center;padding:0;z-index:3}#workflow-tool .fx-cut svg{width:13px;height:13px}
 .fx-zoom{position:absolute;left:10px;bottom:10px;display:flex;gap:2px;background:#151c18e8;border:1px solid var(--line);border-radius:10px;padding:3px;cursor:default}
 .fx-zoom output{min-width:46px;text-align:center;font-size:12px;color:var(--muted);align-self:center;font-variant-numeric:tabular-nums}
@@ -94,6 +94,12 @@ const css=`
 .fx-files a{background:#28332d;color:#eee;border-radius:7px;padding:7px 11px;text-decoration:none;font-size:13px}
 .fx-go{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fx-go .hint{flex:1;min-width:140px}
 .fx-dialog{border:1px solid #44564c;border-radius:14px;background:#18211c;color:#f2f7f3;padding:22px;width:min(400px,calc(100vw - 32px))}.fx-dialog::backdrop{background:#070a08b8}.fx-dialog[open]{animation:fx-rise .18s cubic-bezier(.2,.8,.3,1)}.fx-dialog p{margin-top:6px;font-size:14px}.fx-dialog .actions{justify-content:flex-end}.fx-dialog .field{margin-top:14px}
+#workflow-page .fx-lower{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.fx-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:10px}
+.fx-step{min-width:0;background:#1a231e;border:1px solid #3a4a42;border-radius:12px;padding:11px 12px 12px;transition:border-color .18s,opacity .18s}
+.fx-from{margin-top:7px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-edit{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;font-size:14px}
+#workflow-page .fx-issues{margin-bottom:12px}#workflow-page .fx-stale{margin-bottom:12px}
 @media(max-width:900px){.fx-editor{display:block;height:auto}.fx-palette{display:flex;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:8px}.fx-palette h3{display:none}.fx-tool{width:auto;white-space:nowrap;touch-action:pan-x}.fx-canvas{height:min(60vh,460px)}.fx-side{position:static;width:auto;border-left:0;border-top:1px solid var(--line);transform:none;transition:none}.fx-side.away{display:none}.fx-lower{grid-template-columns:minmax(0,1fr)}.fx-note{left:10px;max-width:calc(100% - 20px);bottom:62px}}
 `;
 
@@ -106,17 +112,151 @@ async function api(path,{method='GET',body}={}){
  return data;
 }
 
-export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
+const runnerHtml='<div class="fx-lower"><section class="section" aria-label="workflow files"><div class="section-title"><h2>your files</h2><button type="button" class="link-button" data-clear hidden>clear all</button></div><div class="drop fx-drop"><input type="file" multiple tabindex="-1" aria-hidden="true"><strong>drop files here</strong><p>or <button type="button" data-browse>browse your computer</button></p><span class="hint">up to '+MAX_FILES+' files. originals are never changed.</span></div><ul class="fx-files" data-files></ul></section>'+
+  '<section class="section" aria-label="run workflow"><div class="section-title"><h2>run</h2><button type="button" class="link-button" data-zip hidden>save all as zip</button></div><div class="fx-go"><button type="button" class="primary" data-run>run workflow</button><button type="button" class="danger" data-cancel hidden>cancel</button><span class="hint" data-why role="status"></span></div><div class="progress download-progress" role="progressbar" aria-label="workflow progress" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div><ul class="fx-files" data-errors></ul><p class="hint" data-old hidden>results from your last run</p><ul class="fx-files" data-results></ul></section></div>';
+// Files, running and results. The builder and every workflow page own one, so a run always stays with the place that started it.
+const runners=[];
+function createRunner(root,ctx,{recordHistory,saveOutput}){
+ const q=s=>root.querySelector(s);
+ let files=[],run=null,polling=false,starting=false,recorded=new Set(),made=[];
+ const locked=()=>starting||run?.state==='running';
+ // A finished run describes the old graph, so its marks go away once the graph changes.
+ function clear(){if(run&&!locked()){run=null;renderRun();}}
+ function lockChanged(){ctx.busy?.(locked());for(const r of runners)if(r!==self)r.renderFiles();}
+
+ // ---- files
+ const picker=q('[type=file]'),drop=q('.fx-drop'),fileList=q('[data-files]');
+ q('[data-browse]').onclick=()=>picker.click();picker.onchange=()=>{addFiles([...picker.files]);picker.value='';};
+ let depth=0;
+ root.addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();depth++;drop.classList.add('drag');}});
+ root.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});
+ root.addEventListener('dragleave',()=>{if(depth&&!--depth)drop.classList.remove('drag');});
+ root.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();depth=0;drop.classList.remove('drag');addFiles([...e.dataTransfer.files]);});
+ q('[data-clear]').onclick=()=>{if(locked())return;for(const f of files)f.xhr?.abort();files=[];filesChanged();};
+ function filesChanged(){clear();ctx.render();}
+ function addFiles(added){
+  if(locked()){ctx.say('wait for the running workflow to finish before adding files',true);return;}
+  const room=MAX_FILES-files.length;if(added.length>room)ctx.say('only the first '+MAX_FILES+' files were kept',true);
+  files.push(...added.slice(0,room).map(file=>({file,name:file.name,size:file.size,state:'waiting',progress:0})));filesChanged();pump();
+ }
+ // Two uploads at a time keep the app responsive with long lists.
+ function pump(){while(files.filter(f=>f.state==='uploading').length<2){const f=files.find(x=>x.state==='waiting');if(!f)return;upload(f);}}
+ function upload(f){
+  f.state='uploading';const xhr=f.xhr=new XMLHttpRequest();
+  const finish=(state,error='')=>{f.state=state;f.error=error;f.xhr=null;if(state==='ready')f.file=null;renderFiles();ctx.progress();pump();};
+  xhr.open('POST','/api/jobs');xhr.setRequestHeader('X-Converter','1');xhr.setRequestHeader('X-Filename',encodeURIComponent(f.name));
+  xhr.upload.onprogress=e=>{if(e.lengthComputable){f.progress=Math.round(e.loaded/e.total*100);updateRow(f);}};
+  xhr.onload=()=>{let data;try{data=JSON.parse(xhr.responseText);}catch{}if(xhr.status===201&&data){f.id=data.id;f.kind=data.kind;f.duration=data.duration;finish('ready');}else finish('error',data?.error||'could not read this file');};
+  xhr.onerror=()=>finish('error','the local app is not responding');xhr.onabort=()=>pump();xhr.send(f.file);
+ }
+ const ready=()=>files.filter(f=>f.state==='ready');
+ function updateRow(f){const s=f.row?.querySelector('.status');if(s)s.textContent='adding · '+f.progress+'%';}
+ function renderFiles(){
+  const list=ready(),issues=ctx.issues(),problems=issues.length?[]:checkFiles(ctx.graph(),list),focus=document.activeElement?.dataset?.act;
+  q('[data-clear]').hidden=!files.length||locked();
+  fileList.replaceChildren(...files.map((f,i)=>{
+   const li=make('li'),body=make('div','fx-file'),title=make('strong','',f.name),bad=problems.find(p=>p.file===list.indexOf(f)&&f.state==='ready');title.title=f.name;f.row=li;
+   const status=make('div','status'+(f.state==='error'||bad?' error':''),f.state==='ready'?(bad?bad.message:typeNames[f.kind]+' · '+size(f.size)+(f.duration>0&&f.kind!=='image'?' · '+f.duration.toFixed(1)+' s':'')):f.state==='uploading'?'adding · '+f.progress+'%':f.state==='error'?f.error:'waiting');
+   body.append(title,status);li.append(body);
+   if(!locked()){
+    const act=(what,label,glyph,fn,off)=>{const b=button('fx-icon',label+' '+f.name,fn,glyph);b.dataset.act=what+i;b.disabled=!!off;li.append(b);};
+    if(files.length>1){const move=d=>{files.splice(i+d,0,files.splice(i,1)[0]);filesChanged();fileList.querySelector('[data-act="'+(d<0?'up':'down')+(i+d)+'"]')?.focus();};act('up','move up','up',()=>move(-1),i===0);act('down','move down','down',()=>move(1),i===files.length-1);}
+    act('remove','remove','close',()=>{f.xhr?.abort();files.splice(i,1);filesChanged();pump();});
+   }
+   return li;
+  }));
+  if(focus)fileList.querySelector('[data-act="'+focus+'"]')?.focus();
+  const blocked=problems.find(p=>p.file===undefined),usable=list.length&&!list.every((f,i)=>problems.some(p=>p.file===i));
+  const other=runners.find(r=>r!==self&&r.locked());
+  const why=issues.length?issues[0].message:other?'"'+(other.name()||'the workflow in the builder')+'" is still running. wait for it to finish or cancel it there.':!files.length?'add one or more files to run this workflow.':files.some(f=>['waiting','uploading'].includes(f.state))?'adding your files…':!list.length?'none of these files can be used.':blocked?blocked.message:'';
+  q('[data-run]').disabled=locked()||!!why;q('[data-run]').textContent=list.length>1?'run on '+list.length+' files':'run workflow';
+  if(!locked()&&!run)q('[data-why]').textContent=why||(usable?problems.length?'some files do not fit every step and will be reported.':'ready to run on '+plural(list.length,'file')+'.':'these files do not fit this workflow.');
+ }
+
+ // ---- running
+ q('[data-run]').onclick=async()=>{
+  if(locked())return;
+  ctx.before?.();if(ctx.issues().length){clear();ctx.render();return;}
+  starting=true;run=null;made=[];ctx.render();lockChanged();q('[data-old]').hidden=q('[data-zip]').hidden=true;q('[data-why]').textContent='starting…';q('[data-errors]').replaceChildren();q('[data-results]').replaceChildren();
+  try{const next=await api('/api/workflow-runs',{method:'POST',body:{name:ctx.name(),graph:ctx.graph(),files:ready().map(f=>f.id)}});starting=false;run=next;try{localStorage.setItem(OWNER,JSON.stringify({run:next.id,owner:ctx.owner}));}catch{}ctx.started?.();ctx.render();renderRun();ctx.fit?.();poll();}
+  catch(e){starting=false;ctx.render();lockChanged();q('[data-why]').textContent=e.message;ctx.say(e.message,true);}
+ };
+ q('[data-cancel]').onclick=async()=>{const b=q('[data-cancel]');b.disabled=true;q('[data-why]').textContent='cancelling…';try{await api('/api/workflow-runs/'+run.id+'/cancel',{method:'POST'});}catch(e){ctx.say(e.message,true);b.disabled=false;}};
+ async function poll(){
+  if(polling)return;polling=true;let misses=0;
+  try{
+   while(run?.state==='running'){
+    await new Promise(r=>setTimeout(r,300));
+    try{const id=run.id,next=await api('/api/workflow-runs/'+id);if(run?.id!==id)break;run={...next,graph:run.graph};misses=0;}
+    catch(e){if(!e.offline||++misses>=10){run={...run,state:'error',errors:[...run.errors,{message:e.offline?'the local app stopped responding. restart it and run the workflow again':e.message}]};}}
+    if(run.state==='running'){ctx.progress();renderRun();}
+   }
+  }finally{polling=false;}
+  ctx.render();renderRun();ctx.fit?.();lockChanged();
+ }
+ function renderRun(){
+  if(run)root.dataset.outcome=run.state;else delete root.dataset.outcome;
+  const active=run?.state==='running',progress=q('[role=progressbar]');
+  q('[data-run]').hidden=active;q('[data-cancel]').hidden=!active;q('[data-cancel]').disabled=!!run?.cancelling;
+  progress.hidden=!active;progress.setAttribute('aria-valuenow',String(run?.progress??0));progress.firstChild.style.width=(run?.progress??0)+'%';
+  // Finished files stay available after an edit, but are labelled so they are not mistaken for new ones.
+  q('[data-old]').hidden=!!run||!made.length;q('[data-zip]').hidden=active||made.length<2;
+  if(!run){q('[data-errors]').replaceChildren();return;}
+  made=run.results.map(r=>r.id);
+  const count=plural(run.results.length,'result');
+  q('[data-why]').textContent=active?(run.cancelling?'cancelling…':'running · '+run.progress+'%'):run.state==='done'?'finished. '+count+' ready.':run.state==='partial'?'finished with problems. '+count+' ready.':run.state==='cancelled'?'cancelled.'+(run.results.length?' '+count+' finished before that.':' nothing was saved.'):'the workflow could not finish.';
+  const errors=q('[data-errors]');
+  if(errors.childElementCount!==run.errors.length)errors.replaceChildren(...run.errors.map(e=>{const li=make('li'),body=make('div','fx-file');body.append(make('strong','',e.file||e.tool||'workflow'),make('div','status error',(e.file?e.tool+': ':'')+e.message));li.append(body);return li;}));
+  const results=q('[data-results]');
+  for(const r of run.results.slice(results.childElementCount)){
+   const li=make('li'),body=make('div','fx-file'),title=make('strong','',r.outputName),status=make('div','status'+(r.saveError?' error':' done'),size(r.outputSize)+(r.savedPath?' · saved to '+r.savedPath:'')+(r.saveError?' · '+r.saveError:''));title.title=r.outputName;
+   const a=make('a','','save');a.href='/api/jobs/'+r.id+'/file';a.download=r.outputName;a.setAttribute('aria-label','save '+r.outputName);a.onclick=event=>saveOutput?.(event,r.id,status);
+   body.append(title,status);li.append(body,a);results.append(li);if(!recorded.has(r.id)){recorded.add(r.id);recordHistory(r);}
+  }
+  q('[data-zip]').hidden=active||made.length<2;
+ }
+ q('[data-zip]').onclick=async()=>{
+  const b=q('[data-zip]');b.disabled=true;
+  try{
+   const r=await fetch('/api/zip',{method:'POST',headers:{'X-Converter':'1','Content-Type':'application/json'},body:JSON.stringify({ids:made})});
+   if(!r.ok)throw new Error((await r.json()).error);
+   const where=decodeURIComponent(r.headers.get('x-saved-path')||'');
+   if(where){await r.body?.cancel();q('[data-why]').textContent='saved to '+where;}
+   else{const url=URL.createObjectURL(await r.blob()),a=make('a');a.href=url;a.download='workflow-results.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  }catch(e){ctx.say(e.message,true);q('[data-why]').textContent=e.message;}finally{b.disabled=false;}
+ };
+
+ const self={locked,clear,renderFiles,name:ctx.name,get run(){return run;},get count(){return files.length;},
+  adopt(live){run=live;ctx.render();renderRun();lockChanged();poll();},
+  drop(){for(const f of files)f.xhr?.abort();files=[];runners.splice(runners.indexOf(self),1);}};
+ runners.push(self);return self;
+}
+// Shows the live state of one step, on the canvas and on a workflow page.
+function paintLive(el,live,bad=false){
+ const mark=el.querySelector('.fx-mark'),want=live?.state==='done'?'check':(live?['error','partial'].includes(live.state):bad)?'alert':'';
+ mark.hidden=!want;if(want&&mark.dataset.icon!==want){mark.innerHTML=icon(want);mark.dataset.icon=want;}
+ if(live)el.dataset.state=live.state;else delete el.dataset.state;
+ const status=el.querySelector('.fx-run');status.hidden=!live;
+ if(live){
+  const counted=live.total>1?live.finished+(live.state==='running'?1:0)+' of '+live.total+' · ':'';
+  const text=live.state==='running'?counted+(live.stage||'working')+(live.waiting?'':' · '+live.progress+'%'):live.state==='done'?(live.total>1?live.total+' files done':'done'):live.state==='partial'?live.failed+' of '+live.total+' failed':live.state==='error'?live.error:live.state==='skipped'?'nothing to do':live.state;
+  status.firstChild.textContent=text;status.firstChild.title=live.error||text;status.querySelector('.bar').hidden=['skipped','cancelled'].includes(live.state);
+  const fill=status.querySelector('i');fill.style.width=live.progress+'%';fill.classList.toggle('wait',live.waiting);
+ }
+}
+const headHtml=type=>'<div class="fx-head"><span class="fx-badge">'+icon(tools[type].icon)+'</span><div class="fx-title"><strong></strong><span></span></div><span class="fx-mark" hidden></span></div><div class="fx-run" hidden><span></span><div class="bar"><i></i></div></div>';
+
+export function initWorkflows({mount,pages:pageMount,recordHistory=()=>{},saveOutput,onList=()=>{},onBusy=()=>{},go=()=>{}}={}){
  const style=make('style');style.textContent=css;document.head.append(style);
  mount.innerHTML='<div class="fx-bar"><input class="fx-name" aria-label="workflow name" maxlength="80" spellcheck="false" placeholder="name this workflow"><span class="fx-dirty" role="status"></span></div>'+
   '<div class="fx-editor"><div class="fx-palette" role="group" aria-label="tools to add"></div><div class="fx-canvas" tabindex="0" role="region" aria-label="workflow canvas. use the arrow keys to move a selected node and delete to remove it"><div class="fx-world"><svg class="fx-wires" aria-hidden="true"></svg></div><p class="fx-note" role="status"></p><div class="fx-zoom"></div></div><aside class="fx-side" aria-label="node settings"></aside></div>'+
-  '<div class="fx-lower"><section class="section" aria-label="workflow files"><div class="section-title"><h2>your files</h2><button type="button" class="link-button" data-clear hidden>clear all</button></div><div class="drop fx-drop"><input type="file" multiple tabindex="-1" aria-hidden="true"><strong>drop files here</strong><p>or <button type="button" data-browse>browse your computer</button></p><span class="hint">up to '+MAX_FILES+' files. originals are never changed.</span></div><ul class="fx-files" data-files></ul></section>'+
-  '<section class="section" aria-label="run workflow"><div class="section-title"><h2>run</h2><button type="button" class="link-button" data-zip hidden>save all as zip</button></div><div class="fx-go"><button type="button" class="primary" data-run>run workflow</button><button type="button" class="danger" data-cancel hidden>cancel</button><span class="hint" data-why role="status"></span></div><div class="progress download-progress" role="progressbar" aria-label="workflow progress" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div><ul class="fx-files" data-errors></ul><p class="hint" data-old hidden>results from your last run</p><ul class="fx-files" data-results></ul></section></div>'+
+  runnerHtml+
   '<dialog class="fx-dialog"><form method="dialog"><h2></h2><p></p><label class="field" hidden><input maxlength="80" aria-label="workflow name"></label><p class="error-text" role="alert"></p><div class="actions"><button type="button" class="secondary" data-no>cancel</button><button class="primary" data-yes></button></div></form></dialog>';
  const q=s=>mount.querySelector(s),bar=q('.fx-bar'),nameBox=q('.fx-name'),canvas=q('.fx-canvas'),world=q('.fx-world'),wires=q('.fx-wires'),side=q('.fx-side'),note=q('.fx-note'),dialog=q('dialog');
  let graph=blankGraph(),name='',savedId=null,savedText='',saved=[],issues=[],selected=null,view={x:0,y:0,k:1},shown=false;
- let stack=[JSON.stringify(graph)],at=0,files=[],run=null,polling=false,starting=false,noteTimer,recorded=new Set(),made=[];
- const els=new Map(),edgeKey=e=>e.from+'>'+e.to,node=id=>graph.nodes.find(n=>n.id===id),locked=()=>starting||run?.state==='running';
+ let stack=[JSON.stringify(graph)],at=0,noteTimer;
+ const els=new Map(),edgeKey=e=>e.from+'>'+e.to,node=id=>graph.nodes.find(n=>n.id===id);
+ const runner=createRunner(mount,{owner:'builder',graph:()=>graph,name:()=>nameBox.value.trim(),issues:()=>issues,say:(...a)=>say(...a),render:()=>render(),progress:()=>{drawNodes();drawWires();},started:()=>{selected=null;},fit:()=>fit(),busy:on=>onBusy('',on)},{recordHistory,saveOutput}),locked=runner.locked,clearMarks=runner.clear;
  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
  function say(text,error=false){clearTimeout(noteTimer);note.textContent=text;note.classList.toggle('error',error);if(text)noteTimer=setTimeout(()=>{note.textContent='';},error?6000:3500);}
@@ -144,15 +284,13 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
   if(text!==stack[at]){stack=stack.slice(Math.max(0,at-98),at+1);stack.push(text);at=stack.length-1;}
   draft();
  }
- // A finished run describes the old graph, so its marks go away once the graph changes.
- function clearMarks(){if(run&&!locked()){run=null;renderRun();}}
  function change(work){if(locked())return;clearMarks();work();commit();render();}
  function step(by){if(locked()||!stack[at+by])return;clearMarks();at+=by;graph=JSON.parse(stack[at]);if(selected&&!stillThere(selected))selected=null;draft();render();}
  const untouched=()=>!graph.nodes.some(n=>!['input','output'].includes(n.type));
  const stillThere=s=>s.node?!!node(s.node):graph.edges.some(e=>edgeKey(e)===s.edge);
  function setGraph(next,{title='',id=null,keepText=true}={}){
   graph=normalizeGraph(next);sideFor='';name=title;savedId=id;savedText=keepText?JSON.stringify(graph):'';stack=[JSON.stringify(graph)];at=0;selected=null;nameBox.value=name;
-  if(!locked()){run=null;renderRun();}
+  clearMarks();
   draft();render();fit(false);
  }
  const freshId=()=>{let n=1;while(node('n'+n))n++;return 'n'+n;};
@@ -266,7 +404,7 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
   wires.replaceChildren();world.querySelector('.fx-cut')?.remove();
   for(const e of graph.edges){
    const key=edgeKey(e),a=point(node(e.from),true),b=point(node(e.to),false),d=curve(a,b),hit=svg('fx-hit',d);hit.dataset.edge=key;
-   const from=run?.nodes[e.from]?.state,to=run?.nodes[e.to]?.state;
+   const from=runner.run?.nodes[e.from]?.state,to=runner.run?.nodes[e.to]?.state;
    const state=to==='running'?' flow':['done','partial'].includes(from)?' sent':'';
    wires.append(hit,svg('fx-wire'+(selected?.edge===key?' selected':'')+(issues.some(i=>i.edge===key)?' bad':'')+state,d));
    if(selected?.edge===key&&!locked()){const cut=button('fx-cut','remove connection',removeSelected,'close');cut.style.left=(a.x+b.x)/2+'px';cut.style.top=(a.y+b.y)/2+'px';world.append(cut);}
@@ -276,29 +414,20 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
   const t=tools[n.type];let el=els.get(n.id);
   if(!el||el.dataset.type!==n.type){
    el?.remove();el=make('div','fx-node');el.dataset.node=n.id;el.dataset.type=n.type;el.tabIndex=0;el.setAttribute('role','group');
-   el.innerHTML='<div class="fx-head"><span class="fx-badge">'+icon(t.icon)+'</span><div class="fx-title"><strong></strong><span></span></div><span class="fx-mark" hidden></span></div><div class="fx-run" hidden><span></span><div class="bar"><i></i></div></div>'+(n.type==='input'?'':'<span class="fx-port in" data-port="in"></span>')+(n.type==='output'?'':'<span class="fx-port out" data-port="out"></span>');
+   el.innerHTML=headHtml(n.type)+(n.type==='input'?'':'<span class="fx-port in" data-port="in"></span>')+(n.type==='output'?'':'<span class="fx-port out" data-port="out"></span>');
    el.querySelector('strong').textContent=t.label;els.set(n.id,el);world.append(el);
   }
   el.style.transform='translate('+n.x+'px,'+n.y+'px)';
-  const summary=n.type==='input'&&files.length?plural(files.length,'file'):t.summary(n.params),problems=untouched()?[]:issues.filter(i=>i.node===n.id),live=run?.nodes[n.id];
+  const summary=n.type==='input'&&runner.count?plural(runner.count,'file'):t.summary(n.params),problems=untouched()?[]:issues.filter(i=>i.node===n.id),live=runner.run?.nodes[n.id];
   el.querySelector('.fx-title span').textContent=summary;el.title=problems.map(p=>p.message).join('\n');
   el.classList.toggle('selected',selected?.node===n.id);
   el.querySelector('.in')?.classList.toggle('linked',graph.edges.some(e=>e.to===n.id));el.querySelector('.out')?.classList.toggle('linked',graph.edges.some(e=>e.from===n.id));
-  const mark=el.querySelector('.fx-mark'),good=live?.state==='done',bad=live?['error','partial'].includes(live.state):problems.length>0,want=good?'check':bad?'alert':'';
-  mark.hidden=!want;if(want&&mark.dataset.icon!==want){mark.innerHTML=icon(want);mark.dataset.icon=want;}
+  paintLive(el,live,problems.length>0);
   el.setAttribute('aria-label',t.label+', '+summary+(live?', '+live.state:problems.length?', needs attention':''));
-  if(live)el.dataset.state=live.state;else delete el.dataset.state;
-  const status=el.querySelector('.fx-run');status.hidden=!live;
-  if(live){
-   const counted=live.total>1?live.finished+(live.state==='running'?1:0)+' of '+live.total+' · ':'';
-   const text=live.state==='running'?counted+(live.stage||'working')+(live.waiting?'':' · '+live.progress+'%'):live.state==='done'?(live.total>1?live.total+' files done':'done'):live.state==='partial'?live.failed+' of '+live.total+' failed':live.state==='error'?live.error:live.state==='skipped'?'nothing to do':live.state;
-   status.firstChild.textContent=text;status.firstChild.title=live.error||text;status.querySelector('.bar').hidden=['skipped','cancelled'].includes(live.state);
-   const fill=status.querySelector('i');fill.style.width=live.progress+'%';fill.classList.toggle('wait',live.waiting);
-  }
  }
  function drawNodes(){for(const [id,el] of els)if(!node(id)){el.remove();els.delete(id);}for(const n of graph.nodes)drawNode(n);}
  function render(){
-  issues=validate(graph);drawNodes();drawWires();renderBar();renderSide();renderFiles();
+  issues=validate(graph);drawNodes();drawWires();renderBar();renderSide();runner.renderFiles();
  }
  let undoButton,redoButton,saveButton;
  function renderBar(){
@@ -474,10 +603,12 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
  const openButton=button('secondary','open',()=>{if(!menu.hidden)return closeMenu();menu.hidden=false;openButton.setAttribute('aria-expanded','true');renderMenu();refresh().then(renderMenu,e=>say(e.message,true));});openButton.setAttribute('aria-expanded','false');
  function closeMenu(){menu.hidden=true;openButton.setAttribute('aria-expanded','false');}
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!openButton.contains(e.target)&&!dialog.contains(e.target))closeMenu();});
- async function refresh(){saved=(await api('/api/workflows')).workflows;}
- async function mayReplace(){
+ async function refresh(){setSaved((await api('/api/workflows')).workflows);}
+ const upsert=w=>setSaved([...saved.filter(x=>x.id!==w.id),w]);
+ function setSaved(list){saved=list.sort((a,b)=>a.name.localeCompare(b.name));syncPages();}
+ async function mayReplace(text='this workflow has changes that are not saved.'){
   if(locked()){say('wait for the running workflow to finish or cancel it',true);return false;}
-  return JSON.stringify(graph)===JSON.stringify(blankGraph())||!dirty()||ask({title:'discard your changes?',text:'this workflow has changes that are not saved.',yes:'discard changes',danger:true});
+  return JSON.stringify(graph)===JSON.stringify(blankGraph())||!dirty()||ask({title:'discard your changes?',text,yes:'discard changes',danger:true});
  }
  function renderMenu(){
   menu.replaceChildren(make('h3','','your workflows'));
@@ -488,14 +619,15 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
    row.append(open,button('fx-icon','rename '+w.name,async()=>{
     await ask({title:'rename workflow',value:w.name,yes:'rename',action:async value=>{await rename(w.id,value);}});await refresh().catch(()=>{});renderMenu();
    },'pen'),button('fx-icon','delete '+w.name,async()=>{
+    if(pages.get(w.id)?.runner.locked()){say('"'+w.name+'" is running. wait for it to finish or cancel it on its page',true);return;}
     const gone=await ask({title:'delete "'+w.name+'"?',text:'this removes the saved workflow. your media files are not affected.',yes:'delete workflow',danger:true,action:()=>api('/api/workflows/'+w.id,{method:'DELETE'})});
-    if(gone){if(w.id===savedId){savedId=null;savedText='';draft();renderBar();}saved=saved.filter(x=>x!==w);say('deleted '+w.name);}renderMenu();
+    if(gone){if(w.id===savedId){savedId=null;savedText='';draft();renderBar();}setSaved(saved.filter(x=>x.id!==w.id));say('deleted '+w.name);}renderMenu();
    },'bin'));menu.append(row);
   }
   menu.append(make('h3','','start from an example'));
   for(const s of starters){const row=make('div','fx-row');row.append(button('',s.name,async()=>{closeMenu();if(await mayReplace())setGraph(s.graph(),{title:s.name,keepText:true});}));menu.append(row);}
  }
- async function rename(id,value){const w=await api('/api/workflows/'+id,{method:'POST',body:{name:value}});if(id===savedId){name=w.name;nameBox.value=name;draft();}return w;}
+ async function rename(id,value){const w=await api('/api/workflows/'+id,{method:'POST',body:{name:value}});upsert(w);if(id===savedId){name=w.name;nameBox.value=name;draft();}return w;}
  async function save(){
   name=nameBox.value.trim();
   if(!name){say('enter a name to save this workflow',true);nameBox.focus();return;}
@@ -504,13 +636,13 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
    let w;
    try{w=await api('/api/workflows'+(savedId?'/'+savedId:''),{method:'POST',body:{name,graph:JSON.parse(text)}});}
    catch(e){if(!savedId||e.status!==404)throw e;w=await api('/api/workflows',{method:'POST',body:{name,graph:JSON.parse(text)}});}
-   savedId=w.id;savedText=text;name=w.name;nameBox.value=name;draft();say('saved '+name);
+   upsert(w);savedId=w.id;savedText=text;name=w.name;nameBox.value=name;draft();say('saved '+name);
   }catch(e){say(e.message,true);if(e.status===409)nameBox.focus();}
   renderBar();
  }
  async function saveCopy(){
   await ask({title:'save a copy',value:(nameBox.value.trim()||'workflow').slice(0,73)+' copy',yes:'save copy',action:async value=>{
-   const w=await api('/api/workflows',{method:'POST',body:{name:value,graph}});savedId=w.id;savedText=JSON.stringify(graph);name=w.name;nameBox.value=name;draft();
+   const w=await api('/api/workflows',{method:'POST',body:{name:value,graph}});upsert(w);savedId=w.id;savedText=JSON.stringify(graph);name=w.name;nameBox.value=name;draft();
   }})&&say('saved '+name);
   renderBar();
  }
@@ -525,104 +657,66 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
  bar.append(undoButton,redoButton,openButton,button('secondary','new',async()=>{if(await mayReplace())setGraph(blankGraph(),{keepText:true});}),button('secondary','save a copy',saveCopy),saveButton,menu);
  q('.fx-zoom').append(button('fx-icon','zoom out',()=>zoom(view.k/1.2),'minus'),zoomText,button('fx-icon','zoom in',()=>zoom(view.k*1.2),'plus'),button('fx-icon','fit to view',()=>fit(),'fit'));
 
- // ---- files
- const picker=q('[type=file]'),drop=q('.fx-drop'),fileList=q('[data-files]');
- q('[data-browse]').onclick=()=>picker.click();picker.onchange=()=>{addFiles([...picker.files]);picker.value='';};
- let depth=0;
- mount.addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();depth++;drop.classList.add('drag');}});
- mount.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});
- mount.addEventListener('dragleave',()=>{if(depth&&!--depth)drop.classList.remove('drag');});
- mount.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();depth=0;drop.classList.remove('drag');addFiles([...e.dataTransfer.files]);});
- q('[data-clear]').onclick=()=>{if(locked())return;for(const f of files)f.xhr?.abort();files=[];filesChanged();};
- function filesChanged(){clearMarks();render();}
- function addFiles(added){
-  if(locked()){say('wait for the running workflow to finish before adding files',true);return;}
-  const room=MAX_FILES-files.length;if(added.length>room)say('only the first '+MAX_FILES+' files were kept',true);
-  files.push(...added.slice(0,room).map(file=>({file,name:file.name,size:file.size,state:'waiting',progress:0})));filesChanged();pump();
+ // ---- a page for every saved workflow
+ const pages=new Map();
+ const text=(list,id)=>{const n=list.nodes.find(x=>x.id===id);return tools[n.type].label;};
+ const steps=g=>(order(g)||g.nodes.map(n=>n.id)).map(id=>g.nodes.find(n=>n.id===id));
+ function describe(g){const names=steps(g).filter(n=>!['input','output'].includes(n.type)).map(n=>tools[n.type].label);return names.length?names.length>5?names.slice(0,5).join(', ')+' and '+(names.length-5)+' more':names.join(', '):'no tools yet';}
+ // Short labels for the machine in the page header.
+ function tags(g){
+  const kind=g.nodes.find(n=>n.type==='input')?.params.kind,ends=g.edges.filter(e=>g.nodes.find(n=>n.id===e.to)?.type==='output').map(e=>g.nodes.find(n=>n.id===e.from)),last=ends[0];
+  const format=n=>n.params.format||({codec:n.params.codec==='vp9'?'webm':'mp4',compress:'mp4',trim:'cut',gif:'gif',inspect:'txt'})[n.type]||'done';
+  return [!kind||kind==='any'?'files':kind,ends.length>1?ends.length+' ways':last?format(last):'done'];
  }
- // Two uploads at a time keep the app responsive with long lists.
- function pump(){while(files.filter(f=>f.state==='uploading').length<2){const f=files.find(x=>x.state==='waiting');if(!f)return;upload(f);}}
- function upload(f){
-  f.state='uploading';const xhr=f.xhr=new XMLHttpRequest();
-  const finish=(state,error='')=>{f.state=state;f.error=error;f.xhr=null;if(state==='ready')f.file=null;renderFiles();drawNodes();pump();};
-  xhr.open('POST','/api/jobs');xhr.setRequestHeader('X-Converter','1');xhr.setRequestHeader('X-Filename',encodeURIComponent(f.name));
-  xhr.upload.onprogress=e=>{if(e.lengthComputable){f.progress=Math.round(e.loaded/e.total*100);updateRow(f);}};
-  xhr.onload=()=>{let data;try{data=JSON.parse(xhr.responseText);}catch{}if(xhr.status===201&&data){f.id=data.id;f.kind=data.kind;f.duration=data.duration;finish('ready');}else finish('error',data?.error||'could not read this file');};
-  xhr.onerror=()=>finish('error','the local app is not responding');xhr.onabort=()=>pump();xhr.send(f.file);
- }
- const ready=()=>files.filter(f=>f.state==='ready');
- function updateRow(f){const s=f.row?.querySelector('.status');if(s)s.textContent='adding · '+f.progress+'%';}
- function renderFiles(){
-  const list=ready(),problems=issues.length?[]:checkFiles(graph,list),focus=document.activeElement?.dataset?.act;
-  q('[data-clear]').hidden=!files.length||locked();
-  fileList.replaceChildren(...files.map((f,i)=>{
-   const li=make('li'),body=make('div','fx-file'),title=make('strong','',f.name),bad=problems.find(p=>p.file===list.indexOf(f)&&f.state==='ready');title.title=f.name;f.row=li;
-   const status=make('div','status'+(f.state==='error'||bad?' error':''),f.state==='ready'?(bad?bad.message:typeNames[f.kind]+' · '+size(f.size)+(f.duration>0&&f.kind!=='image'?' · '+f.duration.toFixed(1)+' s':'')):f.state==='uploading'?'adding · '+f.progress+'%':f.state==='error'?f.error:'waiting');
-   body.append(title,status);li.append(body);
-   if(!locked()){
-    const act=(what,label,glyph,fn,off)=>{const b=button('fx-icon',label+' '+f.name,fn,glyph);b.dataset.act=what+i;b.disabled=!!off;li.append(b);};
-    if(files.length>1){const move=d=>{files.splice(i+d,0,files.splice(i,1)[0]);filesChanged();fileList.querySelector('[data-act="'+(d<0?'up':'down')+(i+d)+'"]')?.focus();};act('up','move up','up',()=>move(-1),i===0);act('down','move down','down',()=>move(1),i===files.length-1);}
-    act('remove','remove','close',()=>{f.xhr?.abort();files.splice(i,1);filesChanged();pump();});
-   }
-   return li;
-  }));
-  if(focus)fileList.querySelector('[data-act="'+focus+'"]')?.focus();
-  const blocked=problems.find(p=>p.file===undefined),usable=list.length&&!list.every((f,i)=>problems.some(p=>p.file===i));
-  const why=issues.length?issues[0].message:!files.length?'add one or more files to run this workflow.':files.some(f=>['waiting','uploading'].includes(f.state))?'adding your files…':!list.length?'none of these files can be used.':blocked?blocked.message:'';
-  q('[data-run]').disabled=locked()||!!why;q('[data-run]').textContent=list.length>1?'run on '+list.length+' files':'run workflow';
-  if(!locked()&&!run)q('[data-why]').textContent=why||(usable?problems.length?'some files do not fit every step and will be reported.':'ready to run on '+plural(list.length,'file')+'.':'these files do not fit this workflow.');
- }
-
- // ---- running
- q('[data-run]').onclick=async()=>{
-  if(locked())return;
-  starting=true;run=null;made=[];render();q('[data-old]').hidden=q('[data-zip]').hidden=true;q('[data-why]').textContent='starting…';q('[data-errors]').replaceChildren();q('[data-results]').replaceChildren();
-  try{const next=await api('/api/workflow-runs',{method:'POST',body:{name:nameBox.value.trim(),graph,files:ready().map(f=>f.id)}});starting=false;run=next;selected=null;render();renderRun();fit();poll();}
-  catch(e){starting=false;render();q('[data-why]').textContent=e.message;say(e.message,true);}
- };
- q('[data-cancel]').onclick=async()=>{const b=q('[data-cancel]');b.disabled=true;q('[data-why]').textContent='cancelling…';try{await api('/api/workflow-runs/'+run.id+'/cancel',{method:'POST'});}catch(e){say(e.message,true);b.disabled=false;}};
- async function poll(){
-  if(polling)return;polling=true;let misses=0;
-  try{
-   while(run?.state==='running'){
-    await new Promise(r=>setTimeout(r,300));
-    try{const id=run.id,next=await api('/api/workflow-runs/'+id);if(run?.id!==id)break;run={...next,graph:run.graph};misses=0;}
-    catch(e){if(!e.offline||++misses>=10){run={...run,state:'error',errors:[...run.errors,{message:e.offline?'the local app stopped responding. restart it and run the workflow again':e.message}]};}}
-    if(run.state==='running'){drawNodes();drawWires();renderRun();}
-   }
-  }finally{polling=false;}
-  render();renderRun();fit();
- }
- function renderRun(){
-  const active=run?.state==='running',progress=q('[role=progressbar]');
-  q('[data-run]').hidden=active;q('[data-cancel]').hidden=!active;q('[data-cancel]').disabled=!!run?.cancelling;
-  progress.hidden=!active;progress.setAttribute('aria-valuenow',String(run?.progress??0));progress.firstChild.style.width=(run?.progress??0)+'%';
-  // Finished files stay available after an edit, but are labelled so they are not mistaken for new ones.
-  q('[data-old]').hidden=!!run||!made.length;q('[data-zip]').hidden=active||made.length<2;
-  if(!run){q('[data-errors]').replaceChildren();return;}
-  made=run.results.map(r=>r.id);
-  const count=plural(run.results.length,'result');
-  q('[data-why]').textContent=active?(run.cancelling?'cancelling…':'running · '+run.progress+'%'):run.state==='done'?'finished. '+count+' ready.':run.state==='partial'?'finished with problems. '+count+' ready.':run.state==='cancelled'?'cancelled.'+(run.results.length?' '+count+' finished before that.':' nothing was saved.'):'the workflow could not finish.';
-  const errors=q('[data-errors]');
-  if(errors.childElementCount!==run.errors.length)errors.replaceChildren(...run.errors.map(e=>{const li=make('li'),body=make('div','fx-file');body.append(make('strong','',e.file||e.tool||'workflow'),make('div','status error',(e.file?e.tool+': ':'')+e.message));li.append(body);return li;}));
-  const results=q('[data-results]');
-  for(const r of run.results.slice(results.childElementCount)){
-   const li=make('li'),body=make('div','fx-file'),title=make('strong','',r.outputName),status=make('div','status'+(r.saveError?' error':' done'),size(r.outputSize)+(r.savedPath?' · saved to '+r.savedPath:'')+(r.saveError?' · '+r.saveError:''));title.title=r.outputName;
-   const a=make('a','','save');a.href='/api/jobs/'+r.id+'/file';a.download=r.outputName;a.setAttribute('aria-label','save '+r.outputName);a.onclick=event=>saveOutput?.(event,r.id,status);
-   body.append(title,status);li.append(body,a);results.append(li);if(!recorded.has(r.id)){recorded.add(r.id);recordHistory(r);}
+ function createPage(w){
+  const root=make('div','fx-page');root.hidden=true;
+  root.innerHTML='<section class="section" aria-label="workflow steps"><div class="section-title"><h2>steps</h2><button type="button" class="secondary fx-edit">'+icon('pen')+'<span>edit</span></button></div><p class="notice error-text" data-say role="status"></p><p class="hint fx-stale" hidden>this workflow was changed after this run started. your next run uses the new version.</p><ul class="fx-issues"></ul><ol class="fx-steps"></ol></section>'+runnerHtml;
+  pageMount.append(root);
+  const q=s=>root.querySelector(s),list=q('.fx-steps'),cards=new Map();
+  let latest=normalizeGraph(w.graph),graph=latest,drawn=null,issues=[],timer;
+  q('.fx-edit').onclick=()=>edit(w.id);
+  function progress(){
+   for(const n of graph.nodes){const el=cards.get(n.id);if(!el)continue;el.querySelector('.fx-title span').textContent=n.type==='input'&&runner.count?plural(runner.count,'file'):tools[n.type].summary(n.params);paintLive(el,runner.run?.nodes[n.id],issues.some(i=>i.node===n.id));}
   }
-  q('[data-zip]').hidden=active||made.length<2;
+  function render(){
+   if(!runner.run&&!runner.locked())graph=latest;
+   issues=validate(graph);q('.fx-stale').hidden=graph===latest;
+   q('.fx-issues').replaceChildren(...issues.map(i=>make('li','',i.message)));
+   if(issues.length){const li=make('li');li.append(button('','edit this workflow to fix it',()=>edit(w.id)));q('.fx-issues').append(li);}
+   if(drawn!==graph){
+    drawn=graph;cards.clear();let before=null;
+    list.replaceChildren(...steps(graph).map(n=>{
+     const el=make('li','fx-step'),from=graph.edges.filter(e=>e.to===n.id).map(e=>e.from);el.innerHTML=headHtml(n.type);el.querySelector('strong').textContent=tools[n.type].label;
+     // Only say where files come from when it is not the step right before this one.
+     if(from.length&&!(from.length===1&&from[0]===before)){const label='from '+from.map(id=>text(graph,id)).join(' and '),p=make('p','fx-from',label);p.title=label;el.querySelector('.fx-head').after(p);}
+     before=n.id;cards.set(n.id,el);return el;
+    }));
+   }
+   progress();runner.renderFiles();
+  }
+  const runner=createRunner(root,{owner:w.id,graph:()=>graph,name:()=>w.name,issues:()=>issues,progress,render,busy:on=>onBusy(w.id,on),
+   before(){graph=latest;issues=validate(graph);},
+   say(message){clearTimeout(timer);q('[data-say]').textContent=message;timer=setTimeout(()=>{q('[data-say]').textContent='';},6000);}},{recordHistory,saveOutput});
+  render();
+  return {root,runner,adopt(live){graph=normalizeGraph(live.graph);if(JSON.stringify(graph)===JSON.stringify(latest))graph=latest;runner.adopt(live);},
+   update(next){w=next;const g=normalizeGraph(next.graph);if(JSON.stringify(g)!==JSON.stringify(latest)){latest=g;runner.clear();}render();},
+   remove(){runner.drop();root.remove();}};
  }
- q('[data-zip]').onclick=async()=>{
-  const b=q('[data-zip]');b.disabled=true;
-  try{
-   const r=await fetch('/api/zip',{method:'POST',headers:{'X-Converter':'1','Content-Type':'application/json'},body:JSON.stringify({ids:made})});
-   if(!r.ok)throw new Error((await r.json()).error);
-   const where=decodeURIComponent(r.headers.get('x-saved-path')||'');
-   if(where){await r.body?.cancel();q('[data-why]').textContent='saved to '+where;}
-   else{const url=URL.createObjectURL(await r.blob()),a=make('a');a.href=url;a.download='workflow-results.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-  }catch(e){say(e.message,true);q('[data-why]').textContent=e.message;}finally{b.disabled=false;}
- };
+ const pageFor=w=>{if(!pages.has(w.id))pages.set(w.id,createPage(w));return pages.get(w.id);};
+ function syncPages(){
+  for(const [id,page] of pages){const w=saved.find(x=>x.id===id);if(w)page.update(w);else if(!page.runner.locked()){page.remove();pages.delete(id);}}
+  onList(saved.map(w=>{const g=normalizeGraph(w.graph);return {id:w.id,name:w.name,summary:describe(g),tags:tags(g)};}));
+ }
+ function showPage(id){
+  const w=saved.find(x=>x.id===id);if(w)pageFor(w);
+  for(const [key,page] of pages)page.root.hidden=key!==id;
+ }
+ async function edit(id){
+  go('workflow');
+  if(savedId===id)return;
+  const w=saved.find(x=>x.id===id),current=nameBox.value.trim();if(!w)return;
+  if(await mayReplace((current?'"'+current+'"':'the workflow in the builder')+' has changes that are not saved. discard them to edit "'+w.name+'"?'))setGraph(w.graph,{title:w.name,id:w.id});
+ }
 
  // ---- start
  savedText=JSON.stringify(graph);
@@ -634,9 +728,17 @@ export function initWorkflows({mount,recordHistory=()=>{},saveOutput}={}){
    if(w)savedText=JSON.stringify(normalizeGraph(w.graph));else savedId=null;
    // Pick up a run that kept going while the page was closed or reloaded.
    const live=(await api('/api/workflow-runs')).run;
-   if(live){if(JSON.stringify(live.graph)!==JSON.stringify(graph)){graph=live.graph;name=live.name;nameBox.value=name;savedId=null;savedText='';stack=[JSON.stringify(graph)];at=0;fit(false);}run=live;renderRun();poll();}
+   if(live){
+    let owner;try{const o=JSON.parse(localStorage.getItem(OWNER));if(o?.run===live.id)owner=o.owner;}catch{}
+    const source=saved.find(x=>x.id===owner),same=JSON.stringify(live.graph)===JSON.stringify(graph);
+    if(source)pageFor(source).adopt(live);
+    else if(same||owner==='builder'||!dirty()||untouched()){
+     if(!same){graph=live.graph;name=live.name;nameBox.value=name;savedId=null;savedText='';stack=[JSON.stringify(graph)];at=0;fit(false);}
+     runner.adopt(live);
+    }else say('another workflow is still running. your unsaved changes were kept',true);
+   }
    render();
   }catch(e){say(e.message,true);}
  })();
- return {select(on){mount.hidden=!on;if(!on){closeMenu();return;}if(!shown){shown=true;fit(false);}}};
+ return {select(on){mount.hidden=!on;if(!on){closeMenu();return;}if(!shown){shown=true;fit(false);}},show:showPage};
 }

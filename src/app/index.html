@@ -100,6 +100,20 @@ h1,h2,.brand,.mobilebar,.nav-group,.eyebrow,.primary,.thumb,.history-type{font-f
 .brand-text,.nav-text,.nav-group,.collapse-text{transition:opacity .2s var(--ease)}
 .collapse svg{transition:transform .35s var(--ease)}.collapsed .collapse svg{transform:scaleX(-1)}
 
+#nav-workflows .nav-text{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nav-hint,.nav-more{font-size:13px;color:#8a998f;padding:4px 12px;margin:0;white-space:nowrap;transition:opacity .2s var(--ease)}
+.nav-more{display:block;width:100%;border:0;background:none;text-align:left;font-weight:650}.nav-more:hover{color:var(--lime)}
+.collapsed :is(.nav-hint,.nav-more){opacity:0;pointer-events:none}
+.nav-btn[data-tool^=workflow]{position:relative}
+.nav-btn.busy .icon{position:relative}.nav-btn.busy .icon:after{content:'';position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--lime);border:2px solid #101613;animation:nav-busy 1.4s ease-in-out infinite alternate}
+@keyframes nav-busy{from{opacity:.45}to{opacity:1}}
+/* Identical icons say nothing once the names are hidden, so the collapsed sidebar shows initials. */
+#workflow-list .icon b{display:none;width:21px;height:21px;border:1.5px solid currentColor;border-radius:6px;place-items:center;font:600 12px/1 var(--display)}
+@media(min-width:701px){.collapsed #workflow-list .icon svg{display:none}.collapsed #workflow-list .icon b{display:grid}}
+.side-bottom{position:sticky;bottom:-10px;z-index:1;background:#101613}
+#title{overflow-wrap:anywhere}#title.long{font-size:clamp(1.6rem,2.6vw,2.2rem);line-height:1.1}
+@media(max-width:700px){.collapsed :is(.nav-hint,.nav-more){opacity:1;pointer-events:auto}}
+
 /* Controls */
 .primary{box-shadow:inset 0 -3px #8fc244;padding-bottom:12px;letter-spacing:.005em}
 .primary:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 -1px #8fc244}
@@ -181,7 +195,7 @@ select{appearance:none}
   <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" />
   <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />
 </svg></span><span class="nav-text">batch conversion</span></button>
-<div class="nav-group">automate</div><button class="nav-btn" data-tool="workflow"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="7" height="6" rx="1.5"/><rect x="14.5" y="14" width="7" height="6" rx="1.5"/><path d="M9.5 7H12v10h2.5"/></svg></span><span class="nav-text">workflow builder</span></button><div class="nav-group">edit</div><button class="nav-btn" data-tool="trim"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M14 10l7-7M8.2 15.8 12 12"/></svg></span><span class="nav-text">video trimmer</span></button><button class="nav-btn" data-tool="merge"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8M8 10h4m-2-2v4"/></svg></span><span class="nav-text">video merger</span></button><button class="nav-btn" data-tool="clean"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2m4-6v10m5-14v18m5-15v12m4-7v2"/></svg></span><span class="nav-text">audio cleaner</span></button><div class="nav-group">compress</div><button class="nav-btn" data-tool="compress"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<div class="nav-group">automate</div><button class="nav-btn" data-tool="workflow"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="7" height="6" rx="1.5"/><rect x="14.5" y="14" width="7" height="6" rx="1.5"/><path d="M9.5 7H12v10h2.5"/></svg></span><span class="nav-text">workflow builder</span></button><div id="nav-workflows"><div class="nav-group">workflows</div><div id="workflow-list"></div></div><div class="nav-group">edit</div><button class="nav-btn" data-tool="trim"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M14 10l7-7M8.2 15.8 12 12"/></svg></span><span class="nav-text">video trimmer</span></button><button class="nav-btn" data-tool="merge"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8M8 10h4m-2-2v4"/></svg></span><span class="nav-text">video merger</span></button><button class="nav-btn" data-tool="clean"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2m4-6v10m5-14v18m5-15v12m4-7v2"/></svg></span><span class="nav-text">audio cleaner</span></button><div class="nav-group">compress</div><button class="nav-btn" data-tool="compress"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-minimize-2"
   xmlns="http://www.w3.org/2000/svg"
@@ -357,7 +371,7 @@ select{appearance:none}
   </section>
 </section>
 
-<div id="media-tools" hidden></div><div id="pixel-tool" hidden></div><div id="workflow-tool" hidden></div></div>
+<div id="media-tools" hidden></div><div id="pixel-tool" hidden></div><div id="workflow-tool" hidden></div><div id="workflow-page" hidden></div></div>
 <aside class="section history"><div class="section-title"><h2>session history</h2><button class="link-button" id="clear-history">clear</button></div><p class="empty" id="history-empty">finished files will appear here.</p><div class="history-list" id="history-list"></div></aside></div></main></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -369,7 +383,7 @@ window.setupConverterMedia=init=>{mediaUI=init({mount:$('media-tools'),recordHis
 let pixelUI=null;
 window.setupConverterPixel=init=>{pixelUI=init({mount:$('pixel-tool'),recordHistory:(name,blob)=>{void distHistory('pixel',name,blob);const href=URL.createObjectURL(blob);history.unshift({name,href,size:blob.size});let count=0;history=history.filter(h=>{if(!h.href?.startsWith('blob:')||++count<=12)return true;URL.revokeObjectURL(h.href);return false;});renderHistory();}});pixelUI.select(mode==='pixel');};
 let workflowUI=null;
-window.setupConverterWorkflows=init=>{workflowUI=init({mount:$('workflow-tool'),recordHistory:job=>{history=history.filter(h=>h.id!==job.id);history.unshift(job.history||{name:job.outputName,id:job.id,size:job.outputSize});renderHistory();},saveOutput:(event,id,status)=>saveToPreferredFolder(event,id,status)});workflowUI.select(mode==='workflow');};
+window.setupConverterWorkflows=init=>{workflowUI=init({mount:$('workflow-tool'),pages:$('workflow-page'),onList:showWorkflows,onBusy:markBusy,go:name=>selectTool(name),recordHistory:job=>{history=history.filter(h=>h.id!==job.id);history.unshift(job.history||{name:job.outputName,id:job.id,size:job.outputSize});renderHistory();},saveOutput:(event,id,status)=>saveToPreferredFolder(event,id,status)});workflowUI.select(mode==='workflow');};
 const modes={...newModes,workflow:['automate','workflow builder','chain your tools once, then run them on one file or a whole batch.'],'code-translator':['utilities','code translator','turn text into code and back without sending it anywhere.'],pixel:['image','pixel art scaler','resize your sprites without blurring or blending their pixels.'],'word-finder':['utilities','word finder','search spoken words in local clips and public video links.'],preferences:['app','settings','choose how the converter runs and where files are saved.'],codec:['convert','codec converter','change the video codec without changing your original file.'],convert:['convert','universal converter','convert video, audio and image files on your computer.'],batch:['convert','batch conversion','convert multiple files with shared or individual formats.'],compress:['compress','video compressor','make a video smaller while targeting the size you need.'],download:['download','video downloader','save an authorized video from youtube, tiktok, facebook, instagram or x as mp4 or mp3.'],gif:['utilities','gif maker','choose a clip and preview your animated gif before saving it.'],extract:['utilities','audio extractor','take the audio from a video and choose its output quality.']};
 let mode='convert',entries=[],history=[],linkController,previewUrl,appSettings={hardwareAcceleration:true,preferredEncoder:'auto',downloadFolder:'',videoQuality:'balanced',audioQuality:'high',autoCleanup:true};
 const supported={video:['mp4','mov','webm','avi','mkv'],audio:['mp3','wav','flac','aac','ogg','m4a'],image:['png','jpg','webp','bmp','tiff','ico']};
@@ -395,12 +409,14 @@ function enhanceSelect(select){
 document.querySelectorAll('.field select').forEach(enhanceSelect);
 document.addEventListener('click',e=>{if(!e.target.closest('.custom-select'))document.querySelectorAll('.custom-select.open').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')})});
 function formatSize(n){if(!Number.isFinite(n))return '';return n>=1048576?(n/1048576).toFixed(2)+' mb':(n/1024).toFixed(1)+' kb'}
+const WORKFLOW='workflow:';
+function showHeading(){const [category,title,desc]=modes[mode];$('category').textContent=category;$('title').textContent=title;$('title').classList.toggle('long',title.length>26);$('description').textContent=desc;}
 function selectTool(name){
  if(name==="preferences"&&!isPhoneGateway)void loadHardwareStatus();
- mode=name;const [category,title,desc]=modes[name];$('category').textContent=category;$('title').textContent=title;$('description').textContent=desc;
+ mode=name;const savedPage=name.startsWith(WORKFLOW);showHeading();
  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.toggle('active',b.dataset.tool===name);if(b.dataset.tool===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  document.querySelectorAll('.tool-settings').forEach(el=>el.hidden=el.dataset.settings!==name);
- $('pixel-tool').hidden=name!=='pixel';pixelUI?.select(name==='pixel');$('workflow-tool').hidden=name!=='workflow';workflowUI?.select(name==='workflow');$('local-tools').hidden=['pixel','workflow'].includes(name)||!!newModes[name]||['download','preferences','word-finder','code-translator'].includes(name);$('media-tools').hidden=!newModes[name];mediaUI?.select(name);$('code-translator-tool').hidden=name!=='code-translator';$('download-tool').hidden=name!=='download';$('word-finder-tool').hidden=name!=='word-finder';$('preferences-tool').hidden=name!=='preferences';
+ $('pixel-tool').hidden=name!=='pixel';pixelUI?.select(name==='pixel');$('workflow-tool').hidden=name!=='workflow';workflowUI?.select(name==='workflow');$('workflow-page').hidden=!savedPage;workflowUI?.show(savedPage?name.slice(WORKFLOW.length):null);$('local-tools').hidden=savedPage||['pixel','workflow'].includes(name)||!!newModes[name]||['download','preferences','word-finder','code-translator'].includes(name);$('media-tools').hidden=!newModes[name];mediaUI?.select(name);$('code-translator-tool').hidden=name!=='code-translator';$('download-tool').hidden=name!=='download';$('word-finder-tool').hidden=name!=='word-finder';$('preferences-tool').hidden=name!=='preferences';
  $('run').textContent=name==='gif'?'make preview':name==='batch'?'convert files':name==='compress'?'compress video':name==='extract'?'extract audio':name==='codec'?'convert video':'convert file';
  $('supported').textContent=['compress','gif','extract','codec'].includes(name)?'choose a video file':'video, audio and images supported';
  $('files').multiple=name==='batch';$('files').accept=name==='codec'?'video/*,.mkv,.hevc,.h265,.h264,.ts,.m4v':allFileTypes;$('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false');
@@ -436,7 +452,7 @@ const machine=(()=>{
  function wake(){if(still.matches){phase=target=speed=0;draw();}else if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}}
  function advance(){target=Math.max(target,Math.floor(phase)+1);wake();}
  function shown(el){return el.getClientRects().length>0;}
- function files(){return mode in newModes?!!document.querySelector('#media-tools .mt-list li'):mode==='workflow'?!!document.querySelector('#workflow-tool .fx-files li'):false;}
+ function files(){return mode in newModes?!!document.querySelector('#media-tools .mt-list li'):mode.startsWith('workflow')?[...document.querySelectorAll('.workspace [data-files] li')].some(shown):false;}
  function outputLabel(){
   const value=id=>$(id).value;
   if(mode==='convert')return value('convert-format');if(mode==='codec')return value('codec-target');if(mode==='compress')return Number(value('target'))?Number(value('target'))+' mb':'';
@@ -454,7 +470,7 @@ const machine=(()=>{
   const bars=[...document.querySelectorAll('.workspace [role=progressbar],.workspace progress')].filter(shown).map(el=>el.tagName==='PROGRESS'?(el.hasAttribute('value')?100*el.value/el.max:null):el.hasAttribute('aria-valuenow')?Number(el.getAttribute('aria-valuenow')):null);
   const running=bars.find(p=>p===null||p<100);if(running!==undefined)return {state:'work',percent:running};
   if([...document.querySelectorAll('.workspace :is(.error-text,.status.error)')].some(el=>shown(el)&&el.textContent.trim()))return {state:'jam'};
-  if(bars.length)return {state:'done'};
+  if(bars.length||[...document.querySelectorAll('.workspace [data-outcome=done]')].some(shown))return {state:'done'};
   if(wasBusy)ended='yes';
   return {state:ended&&history[0]&&history[0]!==newest?'done':files()?'loaded':'idle'};
  }
@@ -462,7 +478,7 @@ const machine=(()=>{
   queued=false;const next=inspect(),busy=next.state==='work';
   if(busy&&!wasBusy){newest=history[0];ended='';}wasBusy=busy;
   if(armTimer&&!busy)next.state='armed';
-  const base=labels[mode],loaded=entries.length?extension(entries[0].file.name):files()&&fed[mode];
+  const base=modes[mode][3]||labels[mode],loaded=entries.length?extension(entries[0].file.name):files()&&fed[mode];
   const wanted=[loaded||base[0],outputLabel()||base[1]];const changed=wanted.some((x,i)=>x!==names[i]);names=wanted;
   read.textContent={idle:'ready',armed:'drop it in',loaded:'loaded',work:Number.isFinite(next.percent)?Math.round(next.percent)+'%':'working',done:'done',jam:'jammed'}[next.state];
   if(next.state!==state){state=root.dataset.state=next.state;if(state==='work')wake();}
@@ -489,7 +505,35 @@ function enterTool(){
  parts.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:Math.min(i,4)*45,easing:'cubic-bezier(.22,.8,.26,1)',fill:'backwards'}));
 }
 document.querySelectorAll('.nav-btn').forEach(b=>{b.setAttribute('aria-label',modes[b.dataset.tool][1]);b.onclick=()=>selectTool(b.dataset.tool)});
-$('collapse').onclick=()=>{const on=$('layout').classList.toggle('collapsed'),label=(on?'expand':'collapse')+' sidebar';$('collapse').setAttribute('aria-label',label);$('collapse').title=on?label:'';document.querySelectorAll('.nav-btn').forEach(b=>b.title=on?modes[b.dataset.tool][1]:'')};
+// Saved workflows in the sidebar. A long list shows the first few and can be opened.
+let savedWorkflows=[],allWorkflows=false;
+const busyWorkflows=new Set();
+function markBusy(id,on){
+ busyWorkflows[on?'add':'delete'](id);
+ for(const b of document.querySelectorAll('.nav-btn[data-tool^=workflow]')){const busy=busyWorkflows.has(b.dataset.tool.slice(WORKFLOW.length));b.classList.toggle('busy',busy);b.setAttribute('aria-label',modes[b.dataset.tool][1]+(busy?', running':''));}
+}
+function showWorkflows(list){
+ for(const key of Object.keys(modes))if(key.startsWith(WORKFLOW))delete modes[key];
+ for(const w of list)modes[WORKFLOW+w.id]=['workflows',w.name,w.summary,w.tags];
+ savedWorkflows=list;drawWorkflows();
+ if(!modes[mode])selectTool('workflow');else if(mode.startsWith(WORKFLOW)){showHeading();machine.queue();}
+}
+function drawWorkflows(){
+ const limit=6,box=$('workflow-list'),glyph=document.querySelector('[data-tool=workflow] .icon'),many=savedWorkflows.length>limit+1;
+ const visible=savedWorkflows.filter((w,i)=>!many||allWorkflows||i<limit||mode===WORKFLOW+w.id);
+ box.replaceChildren(...visible.map(w=>{
+  const b=document.createElement('button'),name=document.createElement('span'),tool=WORKFLOW+w.id;
+  b.className='nav-btn'+(mode===tool?' active':'');b.dataset.tool=tool;b.title=w.name;if(mode===tool)b.setAttribute('aria-current','page');
+  name.className='nav-text';name.textContent=w.name;const mark=glyph.cloneNode(true),letter=document.createElement('b');letter.textContent=[...w.name][0].toUpperCase();letter.setAttribute('aria-hidden','true');mark.append(letter);b.append(mark,name);b.onclick=()=>selectTool(tool);return b;
+ }));
+ if(!savedWorkflows.length){const p=document.createElement('p');p.className='nav-hint';p.textContent='saved workflows appear here';box.append(p);}
+ if(many){
+  const b=document.createElement('button');b.className='nav-more';b.type='button';b.setAttribute('aria-expanded',String(allWorkflows));b.title=b.textContent=allWorkflows?'show fewer':'show all '+savedWorkflows.length;
+  b.onclick=()=>{allWorkflows=!allWorkflows;drawWorkflows();box.querySelector('.nav-more').focus({preventScroll:true});};box.append(b);
+ }
+ markBusy('none',false);placePill();
+}
+$('collapse').onclick=()=>{const on=$('layout').classList.toggle('collapsed'),label=(on?'expand':'collapse')+' sidebar';$('collapse').setAttribute('aria-label',label);$('collapse').title=on?label:'';document.querySelectorAll('.nav-btn').forEach(b=>b.title=on||b.dataset.tool.startsWith(WORKFLOW)?modes[b.dataset.tool][1]:'')};
 $('menu').onclick=()=>{const on=$('sidebar').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(on))};
 $('browse').onclick=()=>$('files').click();$('files').onchange=()=>addFiles([...$('files').files]);
 for(const name of ['dragenter','dragover'])$('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.add('drag')});
@@ -779,7 +823,7 @@ if(isPhoneGateway){
  const preferences=document.querySelector('[data-tool="preferences"]');
  if(preferences) preferences.hidden=true;
  const workflow=document.querySelector('[data-tool="workflow"]');
- workflow.hidden=true;workflow.previousElementSibling.hidden=true;
+ workflow.hidden=true;workflow.previousElementSibling.hidden=true;$('nav-workflows').hidden=true;
  $('save-preferences').disabled=true;
  $('preferences-status').textContent='Settings can only be changed on the PC.';
  $('hardware-status').textContent='Using the PC encoder settings.';
