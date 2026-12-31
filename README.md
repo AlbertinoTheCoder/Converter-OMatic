@@ -33,14 +33,14 @@ No cloud processing, paid API keys or subscription required.
 Copy the entire line into Windows PowerShell:
 
 ~~~powershell
-$p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.7/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '382FD3EE224295E794D1CF492F167C1E3EFD02C65B8E7B73914AEA0CBE8C6874'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+$p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.8/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '30C72BD692D551FBB295543DC2D2FCD1C590B0FF10D726AB9448CFAE608BA545'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
 ~~~
 
 **01** Paste the command &nbsp; → &nbsp; **02** Wait for the verified components &nbsp; → &nbsp; **03** Open Converter O'Matic from the desktop
 
 The command verifies the pinned bootstrap via SHA-256, then checks the signed manifest for the latest stable version. It installs the local backend and adds a desktop shortcut. The first download is about 1 GB, including offline AI models; future updates reuse unchanged files.
 
-Already installed? Run the same command again to update. If you first installed 1.0.7 or later, **Settings → Check for updates** works too; older installs still look for updates at the project's previous address. Existing settings and media history are preserved.
+Already installed? Run the same command again to update. From 1.0.8 on, **Settings → Check for updates** works too. If you first installed 1.0.6 or older, run the command once to get there. Existing settings and media history are preserved.
 
 </details>
 
@@ -55,7 +55,7 @@ Already installed? Run the same command again to update. If you first installed 
 | **CONVERT** | Universal converter | Convert video, audio and images; extract MP3, WAV, FLAC, AAC, OGG or M4A from video. |
 | | Codec converter | Convert to H.264 / AVC MP4, H.265 / HEVC MP4 or VP9 WebM without overwriting the original. |
 | | Batch conversion | Queue multiple files with shared or individual formats. |
-| **AUTOMATE** | Workflow builder | Chain tools on a canvas and run them on one file or a batch of up to 100. |
+| **AUTOMATE** | Workflow builder | Chain tools on a canvas and run them on one file or a batch of up to 100. Saved workflows get their own page in the sidebar. |
 | **EDIT** | Video trimmer | Cut precisely with lossless or frame-accurate options. |
 | | Video merger | Join clips in order, even when their formats differ. |
 | | Audio cleaner | Remove background noise or separate vocals and instrumental tracks locally. |
