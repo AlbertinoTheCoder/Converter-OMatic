@@ -103,6 +103,62 @@ test('a gap between two tiles is never exported as an empty sprite',()=>{
  const p=paper(160,80,CLEAR).fill(60,10,24,40,WHITE).fill(60,29,1,3,CLEAR).fill(60,10,1,1,CLEAR).fill(60,49,1,1,CLEAR).fill(66,14,12,12,COAT).fill(68,16,4,4,SKIN).fill(66,34,12,12,COAT).fill(68,36,4,4,SKIN).figure(10,20).figure(120,20);
  const r=p.find();for(const [x0,y0,x1,y1] of sprites(r)){let seen=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(p.rgba[(y*160+x)*4+3]&&!at(r,160,x,y))seen++;assert.ok(seen,[x0,y0,x1,y1].join());}
 });
+function written(p,text,x,y,color,size=2){
+ [...text].forEach((c,n)=>c===' '||GLYPH[c].forEach((row,j)=>[...row].forEach((v,i)=>v==='1'&&p.fill(x+n*size*4+i*size,y+j*size,size,size,color))));
+}
+const inside=(r,x,y)=>r.boxes.filter(b=>x>=b.x0&&x<b.x1&&y>=b.y0&&y<b.y1).map(b=>b.kind);
+const RED=[230,30,40,255];
+test('one-colour art is kept: only letters like those of the labels are left out',()=>{
+ const p=paper(330,200,CLEAR);for(const x of [10,60,110,160,210])p.figure(x,24);
+ written(p,'lane lone',10,6,WHITE);written(p,'nolane wax',130,6,WHITE);
+ // Blobs in other colours, as large as letters, and thick white eyes under a label.
+ for(const [i,x] of [10,24,38,52].entries())p.fill(x,60+i%2,10,10,[40,180,70,255]).fill(x,60+i%2,3,3,CLEAR);
+ written(p,'eel',130,56,WHITE);for(const x of [130,144])p.fill(x,72,10,9,WHITE).fill(x,72,3,3,CLEAR);
+ const r=p.find();
+ for(const x of [18,32,46,60])assert.deepEqual(inside(r,x,66),['sprite']);
+ for(const x of [138,152])assert.deepEqual(inside(r,x,78),['sprite']);
+ assert.deepEqual(inside(r,131,57),['text']);assert.deepEqual(inside(r,11,7),['text']);
+});
+test('big lettering in its own colour is one sprite, not a label',()=>{
+ const p=paper(330,120,CLEAR);for(const x of [10,60,110,160,210])p.figure(x,24);
+ written(p,'lane lone',10,6,WHITE,1);written(p,'nolane wax',130,6,WHITE,1);written(p,'exwax',10,60,RED,6);
+ const r=p.find();assert.deepEqual(sprites(r).filter(b=>b[1]===60),[[10,60,124,90]]);assert.deepEqual(inside(r,11,7),['text']);
+});
+test('a slanted string is a drawing, a ruler across the sheet is not',()=>{
+ const p=paper(200,120,CLEAR);for(const x of [10,60,110])p.figure(x,10);for(let i=0;i<60;i++)p.fill(20+i,40+(i*.9|0),2,2,PLUM);p.fill(0,110,200,1,TEAL);
+ const r=p.find();assert.deepEqual(inside(r,50,67),['sprite']);assert.deepEqual(inside(r,50,110),['line']);
+});
+test('a figure that dissolves over a row of equal steps gives one sprite per step',()=>{
+ const p=paper(420,60,CLEAR);let seed=7;const next=n=>(seed=seed*16807%2147483647)%n;
+ for(let k=0;k<3;k++)p.fill(5+k*50,8,40,40,COAT).fill(5+k*50,8,8,6,CLEAR).fill(37+k*50,40,8,8,CLEAR).fill(20+k*50,20,8,8,SKIN);
+ const want=[[5,8,45,48],[55,8,95,48],[105,8,145,48]];
+ for(let k=3;k<8;k++){const x=5+k*50;for(let i=0;i<60-k*6;i++)p.fill(x+next(38),8+next(38),1+next(2),1+next(2),i%2?BLACK:WHITE);p.fill(x,20,1,1,BLACK).fill(x+39,24,1,1,BLACK).fill(x+12,8,1,1,WHITE).fill(x+22,47,1,1,WHITE);want.push([x,8,x+40,48]);}
+ assert.deepEqual(sprites(p.find()),want);
+});
+test('pairs of eyes that repeat along a row are one sprite each',()=>{
+ const p=paper(320,60,CLEAR);for(const x of [10,90,170,250])for(const u of [0,12])p.fill(x+u,u?20:23,9,9,RED).fill(x+u+2,u?22:25,3,4,BLACK).fill(x+u,u?20:23,2,2,CLEAR);
+ assert.deepEqual(sprites(p.find()),[10,90,170,250].map(x=>[x,20,x+21,32]));
+});
+test('the loose bits of a face are one sprite next to a silhouette',()=>{
+ const p=paper(200,100,CLEAR);written(p,'lane lone',10,4,WHITE);for(const x of [10,120])p.fill(x+4,20,20,50,[60,30,10,255]).fill(x,30,30,20,[60,30,10,255]);
+ for(const [x,y,w,h] of [[60,20,6,2],[60,22,2,3],[76,20,6,2],[80,22,2,3],[66,27,10,1],[63,31,2,2],[78,31,2,2],[61,36,3,2],[79,36,3,2]])p.fill(x,y,w,h,WHITE);
+ assert.deepEqual(sprites(p.find()),[[10,20,40,70],[60,20,82,38],[120,20,150,70]]);
+});
+test('a picture made of stripes is not opened like a strip of frames',()=>{
+ const p=paper(260,130,CLEAR).fill(20,60,120,50,WHITE);for(const x of [10,60,110,160])p.figure(x,10);
+ for(const y of [64,76,90])for(let i=0;i<6;i++)p.fill(20+i*20,y,20,8,[200-i*20,200-i*20,200-i*20,255]);
+ assert.deepEqual(sprites(p.find()).filter(b=>b[1]>40),[[20,60,140,110]]);
+});
+test('outlined frames keep two figures together, also when a figure touches the outline',()=>{
+ const p=paper(300,90,CLEAR);for(let i=0;i<4;i++){const x=8+i*61;p.ring(x,8,62,40,[255,127,39,255]).figure(x+6,29).figure(x+40,29);}
+ for(const x of [10,60,110])p.figure(x,60);
+ assert.deepEqual(sprites(p.find()).slice(0,4),[0,1,2,3].map(i=>[9+i*61,9,69+i*61,47]));
+});
+test('a credit panel on a sheet of loose drawings is left out',()=>{
+ const p=paper(320,160,CLEAR);for(let i=0;i<14;i++)p.figure(10+i%7*40,8+(i/7|0)*30);
+ p.fill(150,100,150,50,[50,110,50,255]);written(p,'lane lone',156,106,WHITE);written(p,'nolane',156,124,WHITE);p.figure(270,120);
+ const r=p.find();assert.deepEqual(inside(r,152,102),['text']);assert.equal(sprites(r).length,14);
+});
 test('an empty sheet and a single pixel do not fail',()=>{
  assert.deepEqual(sprites(paper(30,30,TEAL).find()),[]);assert.deepEqual(sprites(paper(1,1,CLEAR).find()),[]);
  assert.deepEqual(sprites(paper(30,30,CLEAR).fill(9,9,3,3,COAT).find()),[[9,9,12,12]]);

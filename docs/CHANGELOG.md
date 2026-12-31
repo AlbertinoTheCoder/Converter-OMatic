@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The **spritesheet cutter** no longer mistakes one-colour art for labels, and keeps dissolving figures, pairs of eyes and outlined frames with two characters in one piece.
+
 ## 1.0.11
 
 - Tidied the sidebar: five fuller groups instead of nine, roomier rows, a list that scrolls with a soft fade, and settings always visible at the bottom with the version number.

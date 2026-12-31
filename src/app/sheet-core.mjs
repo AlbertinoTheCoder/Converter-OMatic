@@ -137,7 +137,8 @@ function findCellColors(sheet,panels,loose,tolerance){
  }
  groups.sort((a,b)=>b.n-a.n);
  const plain=g=>g.color!==0&&!saturated(g.color);
- if(groups.length&&plain(groups[0])&&groups[0].n<Math.max(3,loose.filter(b=>sideOf(b)>=PANEL&&inkOf(sheet,b)<0).length))return [];
+ const drawings=loose.filter(b=>sideOf(b)>=PANEL&&inkOf(sheet,b)<0).length;
+ if(groups.length&&(plain(groups[0])?groups[0].n<Math.max(3,drawings):groups[0].color!==0&&groups[0].n<2&&drawings>=10))return [];
  return groups.filter((g,i)=>!i||g.n>=2&&g.n>=groups[0].n*.05&&g.area>=groups[0].area*.04&&!plain(g)).map(g=>g.color);
 }
 
@@ -163,7 +164,10 @@ function findPanels(sheet,page,tolerance){
   for(const p of found)if(p.solid&&!p.flat&&p.edge.share>=.5){
    const m=p.edge.main;let v=votes.get(m);
    if(!v)votes.set(m,v={rects:0,rect:0,rest:0,panels:0,several:0,ringed:0,is:lookup(sheet,[sheet.colors[m]],tolerance)});
-   v.panels++;p.inner=carve(sheet,p,v.is);let own=0;
+   p.inner=carve(sheet,p,v.is);let own=0;const bars=p.inner.islands;
+   // Bars that run from side to side are stripes of one picture. Frames have some container around them.
+   if(bars.length>1&&(bars.every(i=>i.x0===p.x0&&i.x1===p.x1)||bars.every(i=>i.y0===p.y0&&i.y1===p.y1))){p.striped=true;continue;}
+   v.panels++;
    for(const i of p.inner.islands){
     if(i.area>=boxArea(i)*.97&&sideOf(i)>=PANEL&&!uniform(sheet,i)){own++;v.rects++;v.rect+=boxArea(i);const e=edgeColors(sheet,i).main;if((isPage[e]||p.job.isBg[e])&&boxArea(i)>=boxArea(p)*.6)p.outline=i;if(p.edge.share>=.95&&boxArea(i)>=boxArea(p)*.6&&(!e||saturated(sheet.colors[e])))v.ringed++;}
     else v.rest+=boxArea(i);
@@ -173,7 +177,7 @@ function findPanels(sheet,page,tolerance){
   const container=m=>{const v=votes.get(m);return !!v&&(isPage[m]||v.rect>v.rest*1.5&&(v.rects>=v.panels*1.2||v.ringed>=v.panels*.7||v.rects>=v.panels*.8&&v.several>=v.panels*.1));};
   const outer=[...votes.keys()].filter(container),next=[],nextOrigin=[];
   // Outlined frames that share a border come out as rectangles of plain page next to each other.
-  const plainCell=p=>p.solid&&!p.flat&&p.job!==top&&isPage[p.edge.main]&&p.edge.share>=.95&&!p.job.isBg[p.edge.main];
+  const plainCell=p=>p.solid&&!p.flat&&p.job!==top&&isPage[p.edge.main]&&p.edge.share>=.5&&!p.job.isBg[p.edge.main];
   const cellsOf=new Map();for(const p of found)if(plainCell(p))cellsOf.set(p.job,(cellsOf.get(p.job)||0)+1);
   for(const p of found){
    if(!p.outline&&cellsOf.get(p.job)>1&&plainCell(p))p.outline=p;
@@ -186,7 +190,7 @@ function findPanels(sheet,page,tolerance){
     }
    }
    const big=boxArea(p)>sheet.w*sheet.h*.6&&p.solid&&p.inner?.islands.length>1;
-   if(p.solid&&!p.flat&&p.edge.share>=.5&&(p.outline||container(p.edge.main)||big)){next.push(p.inner);nextOrigin.push(p);continue;}
+   if(p.solid&&!p.flat&&!p.striped&&p.edge.share>=.5&&(p.outline||container(p.edge.main)||big)){next.push(p.inner);nextOrigin.push(p);continue;}
    if(!p.solid&&boxArea(p)>sheet.w*sheet.h*.08){
     // A second page area: one colour that fills most of a big irregular island and carries several things.
     const m=ringColor(sheet,p),mask=pixelsOf(p),w=p.x1-p.x0;let fill=0;
@@ -356,6 +360,46 @@ function isWriting(line){
  return mid>=4&&line.glyphs>=3&&even>=line.glyphs*.6;
 }
 
+/** Side of the biggest square that fits inside a piece: the thickness of its lines. */
+function strokeOf(b){
+ if(b.stroke||!b.job.label)return b.stroke||0;
+ const own=pixelsOf(b),w=b.x1-b.x0,size=new Uint16Array(own.length);let most=0;
+ for(let i=0;i<own.length;i++)if(own[i]){const x=i%w;size[i]=x&&i>=w?Math.min(size[i-1],size[i-w],size[i-w-1])+1:1;if(size[i]>most)most=size[i];}
+ return b.stroke=most;
+}
+/**
+ * Decides which lines are labels. A label needs proof: real writing in a colour that is used for writing, or a few
+ * letters that are as tall and as thin as that writing. Without it the pieces are art, because a label that gets
+ * exported is a smaller mistake than a drawing that goes missing.
+ */
+function sortLines(lines,rest,made){
+ // A sheet made of frames holds its art in the frames. What lies between them is writing unless it is very tall.
+ if(made){
+  const written=lines.filter(l=>l.tall<=32&&isWriting(l)),small=new Set(written.map(l=>l.ink)),most=Math.max(0,...written.map(l=>l.tall));
+  const art=lines.filter(l=>l.tall>40&&(!small.has(l.ink)||l.tall>most*2)||most&&l.tall>most*1.5&&!isWriting(l));
+  return {labels:lines.filter(l=>!art.includes(l)),lettering:[],rest:[...rest,...new Set(art.flatMap(l=>l.parts.map(p=>p.from||p)))],beside:()=>false};
+ }
+ const total=new Map(),read=new Map(),count=(m,k,n)=>m.set(k,(m.get(k)||0)+n);
+ for(const b of rest)if(b.ink>=0)count(total,b.ink,1);
+ for(const l of lines){l.writing=isWriting(l);count(total,l.ink,l.glyphs);if(l.writing)count(read,l.ink,l.glyphs);}
+ // A colour with only a word or two has to look like the sheet's main writing, or nothing else may use that colour.
+ const much=lines.filter(l=>l.writing&&read.get(l.ink)>=8),thick=Math.max(0,...much.flatMap(l=>l.parts.map(strokeOf)));
+ const even=l=>l.glyphs>=5&&l.parts.filter(b=>l.parts.filter(o=>o.y1===b.y1).length>l.glyphs/2).length>=l.glyphs*.75;
+ const known=l=>read.get(l.ink)>=8||even(l)||read.get(l.ink)>=total.get(l.ink)*.6&&(!much.length||l.parts.every(b=>strokeOf(b)<=thick));
+ const sure=lines.filter(l=>l.writing&&l.glyphs>=4&&known(l)),sizes=sure.flatMap(l=>Array(l.glyphs).fill(l.tall)).sort((a,b)=>a-b),usual=sizes[sizes.length>>1]||0;
+ // Writing far bigger than the labels, in a colour no label uses, is lettering that belongs to the art.
+ const small=new Set(sure.filter(l=>l.tall<=usual*2).map(l=>l.ink)),lettering=usual?lines.filter(l=>l.writing&&l.glyphs>=4&&l.tall>usual*2.5&&!small.has(l.ink)):[];
+ const labels=sure.filter(l=>!lettering.includes(l)),fonts=new Map();
+ for(const l of labels){const f=fonts.get(l.ink)||{sizes:new Set(),stroke:0};f.sizes.add(l.tall);f.stroke=Math.max(f.stroke,...l.parts.map(strokeOf));fonts.set(l.ink,f);}
+ const like=(b,tall,least)=>{const f=fonts.get(b.ink);return !!f&&strokeOf(b)<=f.stroke&&[...f.sizes].some(s=>tall<=s*1.25&&tall>=s*least);};
+ for(const l of lines)if(!sure.includes(l)&&l.parts.every(b=>like(b,l.tall,.7))&&(l.writing||l.glyphs>5||l.parts[0].from||l.parts.every(b=>l.y1-b.y1<=1&&b.y0-l.y0<=1)))labels.push(l);
+ const back=new Set(lines.filter(l=>!labels.includes(l)).flatMap(l=>l.parts.map(p=>p.from||p)));
+ // A dot, arrow or bracket on the same line as a label belongs to it, and so does the dot right under a question mark.
+ const under=(l,b)=>b.y1-b.y0<=l.tall*.4&&b.x0>=l.x0-1&&b.x1<=l.x1+1&&b.y0>=l.y1&&b.y0-l.y1<=2;
+ const beside=b=>like(b,b.y1-b.y0,0)&&labels.some(l=>l.ink===b.ink&&(under(l,b)||distance(l,b)<=Math.max(4,l.tall*1.5)&&Math.min(l.y1,b.y1)-Math.max(l.y0,b.y0)>=Math.min(l.tall,b.y1-b.y0)*.5));
+ return {labels,lettering,rest:[...rest,...back],beside};
+}
+
 /** Looks for text inside a box, also behind plain borders. */
 function readText(sheet,b,tolerance,depth=0){
  const inner=carve(sheet,b,lookup(sheet,[sheet.colors[edgeColors(sheet,b).main]],tolerance)),pieces=[],sum={lines:0,glyphs:0,text:0,rest:0,tight:false};
@@ -370,6 +414,13 @@ function readText(sheet,b,tolerance,depth=0){
  return sum;
 }
 
+/** True when a thin piece is made of long straight lines, like a ruler or an empty box. A loose string is not. */
+function isRuled(b){
+ const own=pixelsOf(b),w=b.x1-b.x0,h=b.y1-b.y0;let straight=0;
+ const runs=(n,m,at)=>{for(let j=0;j<m;j++)for(let i=0,s=0;i<=n;i++)if(i<n&&own[at(i,j)])s++;else{if(s>=12)straight+=s;s=0;}};
+ runs(w,h,(i,j)=>j*w+i);runs(h,w,(i,j)=>i*w+j);
+ return straight>=b.area*.7;
+}
 const distance=(a,b)=>Math.max(0,a.x0-b.x1,b.x0-a.x1,a.y0-b.y1,b.y0-a.y1);
 /** True when a one pixel cut runs between two pieces: the lines on both sides of the gap have exactly the same pixels. */
 function sameCut(sheet,b,o){
@@ -381,6 +432,100 @@ function sameCut(sheet,b,o){
  };
  return o.y1===b.y0-1&&side(w,i=>[i,0],-W)||o.y0===b.y1+1&&side(w,i=>[i,h-1],W)||o.x1===b.x0-1&&side(h,i=>[0,i],-1)||o.x0===b.x1+1&&side(h,i=>[w-1,i],1);
 }
+/** True when some pixels of two pieces are at most `far` apart. The boxes of thin or slanted pieces say little about that. */
+function closeTo(b,o,far){
+ if(!b.job?.label||!o.job?.label)return true;
+ const own=pixelsOf(b),w=b.x1-b.x0,h=b.y1-b.y0,{label,w:W}=o.job;
+ for(let y=Math.max(o.y0,b.y0-far);y<Math.min(o.y1,b.y1+far);y++)for(let x=Math.max(o.x0,b.x0-far);x<Math.min(o.x1,b.x1+far);x++){
+  if(label[(y-o.at.y0)*W+x-o.at.x0]!==o.id)continue;
+  for(let v=Math.max(0,y-b.y0-far);v<=Math.min(h-1,y-b.y0+far);v++)for(let u=Math.max(0,x-b.x0-far);u<=Math.min(w-1,x-b.x0+far);u++)if(own[v*w+u])return true;
+ }
+ return false;
+}
+const wide=b=>b.x1-b.x0,high=b=>b.y1-b.y0,longest=b=>Math.max(wide(b),high(b));
+/** Merges items whose boxes are close, nearest first. `may(a,b,d)` decides about two groups; returns the groups. */
+function chain(items,far,may){
+ const parent=items.map((_,i)=>i),find=i=>{while(parent[i]!==i)i=parent[i]=parent[parent[i]];return i;},sets=items.map(b=>({box:{x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1},of:[b]})),pairs=[];
+ const order=items.map((b,i)=>i).sort((a,b)=>items[a].x0-items[b].x0),most=Math.max(0,...items.map(wide));
+ for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++){const a=items[order[i]],b=items[order[j]];if(b.x0-a.x0>most+far)break;const d=distance(a,b);if(d<=far)pairs.push([d,order[i],order[j]]);}
+ for(const [d,i,j] of pairs.sort((a,b)=>a[0]-b[0])){const p=find(i),q=find(j);if(p===q||!may(sets[p],sets[q],d))continue;parent[q]=p;sets[p]={box:cover(sets[p].box,sets[q].box),of:[...sets[p].of,...sets[q].of]};}
+ return sets.filter((_,i)=>find(i)===i);
+}
+/** Loose bits of one colour that together form a drawing of their own, such as the eyes and mouth of a face without the face. */
+function findSwarms(pieces){
+ const inks=new Map();
+ for(const b of pieces)if(b.ink>=0&&longest(b)<=14&&Math.min(wide(b),high(b))<=8){if(!inks.has(b.ink))inks.set(b.ink,[]);inks.get(b.ink).push(b);}
+ const others=pieces.filter(b=>longest(b)>14),found=[];
+ for(const list of inks.values())if(list.length>=5&&list.length<400)for(const s of chain(list,7,()=>true)){
+  if(s.of.length<5||s.of.length>30||longest(s.box)>48)continue;
+  // Bits spread over a body, like sparks around a figure, stay with that body.
+  if(!others.some(o=>distance(o,s.box)<1))found.push(s.of);
+ }
+ return found;
+}
+/** Puts frames back together that fall into bits: dissolving figures, bursts of sparks, pairs of eyes. */
+function gather(boxes){
+ const crumb=b=>longest(b)<=3,big=b=>longest(b)>20;
+ const shared=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+ const joined=list=>list.length>1?list.reduce(cover):list[0];
+ const bits=boxes.filter(b=>longest(b)<=4);
+ boxes=[...boxes.filter(b=>!bits.includes(b)),...chain(bits,1,()=>true).map(s=>s.box)];
+ // 1. Crumbs hold what lies around them together, but never pull two big pieces to each other.
+ let sets=chain(boxes,3,(a,b,d)=>(a.of.some(crumb)||b.of.some(crumb))&&!(big(a.box)&&big(b.box)&&shared(a.box,b.box)<Math.min(boxArea(a.box),boxArea(b.box))*.2));
+ const dust=sets.filter(s=>s.of.filter(crumb).length>=3),stray=sets.filter(s=>!dust.includes(s)&&s.of.every(crumb));
+ for(const s of sets)if(s.of.length>1&&!dust.includes(s)&&!s.of.every(crumb)){s.split=true;}
+ let out=sets.flatMap(s=>s.split?s.of:[s.box]);
+ // 2. What is left of a figure that is nearly gone: single crumbs close to each other.
+ const loose=out.filter(b=>crumb(b)||dust.some(s=>s.box===b)&&longest(b)<=24);
+ if(loose.length>=6)out=[...out.filter(b=>!loose.includes(b)),...chain(loose,9,(a,b)=>longest(cover(a.box,b.box))<=64).map(s=>s.box)];
+ out=joinPairs(out,joined);
+ return out.filter(b=>longest(b)>4||!out.some(o=>o!==b&&longest(o)>16&&b.x0>=o.x0&&b.x1<=o.x1&&b.y0>=o.y0&&b.y1<=o.y1));
+}
+/** Finds rows of frames at equal steps in which some frames fall into bits. Everything inside one step is one frame. */
+function findSteps(boxes){
+ const small=b=>longest(b)<=16;
+ const anchors=boxes.filter(b=>high(b)>=20&&wide(b)>=16).sort((a,b)=>a.x0-b.x0),done=new Set(),made=[],runs=[];
+ const level=(a,b)=>Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>=Math.min(high(a),high(b))*.6;
+ for(const first of anchors){
+  const row=anchors.filter(b=>b.x0>=first.x0&&level(first,b)),second=row.find(b=>b.x0>=first.x1-2);
+  if(!second||second.x0-first.x0>wide(first)*1.5+8)continue;
+  const run=[first,second];
+  for(;;){const n=run.length,mean=(run[n-1].x0-first.x0)/(n-1),next=row.find(b=>Math.abs(b.x0-run[n-1].x0-mean)<=5);if(!next)break;run.push(next);}
+  if(run.length>=3&&!run.some((b,i)=>i&&b.x0<run[i-1].x1-1))runs.push(run);
+ }
+ // The longest row knows the step best.
+ for(const run of runs.sort((a,b)=>b.length-a.length)){
+  if(run.some(b=>done.has(b)))continue;
+  const mid=(run.length-1)/2,pace=run.reduce((t,b,i)=>t+b.x0*(i-mid),0)/run.reduce((t,b,i)=>t+(i-mid)**2,0),left=Math.min(...run.map((b,i)=>b.x0-i*pace)),band=run.reduce(cover),middle=b=>(b.y0+b.y1)/2;
+  for(let k=0,broken=false;;k++){
+   const from=left+k*pace-3,to=from+pace,cell=boxes.filter(b=>!done.has(b)&&b.x0>=from&&b.x0<to&&middle(b)>=band.y0-3&&middle(b)<=band.y1+3);
+   const last=k>=run.length&&!boxes.some(b=>b.x0>=to&&b.x0<to+pace&&middle(b)>=band.y0&&middle(b)<=band.y1),fits=cell.length&&!cell.some(b=>b.x1>to+(last?6:2)||b.y0<band.y0-8||b.y1>band.y1+8);
+   // Past the last known frame the row goes on only as long as the next piece starts where the step says.
+   if(!cell.length||k>=run.length&&(!fits||cell.every(b=>b.x0>from+pace*.4)))break;
+   // A frame is in bits when most of it is dust or no piece fills much of it, and also when it follows such a frame.
+   const dusty=cell.map(b=>b.area).sort((a,b)=>a-b)[cell.length>>1]<=10,bits=k<run.length?Math.max(...cell.map(boxArea))<boxArea(cell.reduce(cover))*.7:broken;
+   broken=fits&&cell.length>1&&(cell.length>3&&cell.filter(small).length>=cell.length*.6&&dusty||cell.some(small)&&bits);
+   if(broken){made.push(cell);for(const b of cell)done.add(b);}
+  }
+ }
+ return made;
+}
+/** Small twins that come back at even distances along a row, such as pairs of eyes, are one sprite per pair. */
+function joinPairs(boxes,joined){
+ const list=boxes.filter(b=>longest(b)<=24).sort((a,b)=>a.y0-b.y0||a.x0-b.x0),done=new Set(),made=[];
+ for(const first of list){
+  if(done.has(first))continue;
+  const row=boxes.filter(b=>!done.has(b)&&Math.min(b.y1,first.y1)-Math.max(b.y0,first.y0)>=Math.min(high(b),high(first))*.5).sort((a,b)=>a.x0-b.x0);
+  if(row.length<5||row.some(b=>longest(b)>24))continue;
+  const sets=[];for(const b of row){const s=sets.at(-1);if(s&&b.x0-s.at(-1).x1<=4)s.push(b);else sets.push([b]);}
+  const twins=sets.filter(s=>s.length===2),apart=sets.slice(1).map((s,i)=>s[0].x0-sets[i].at(-1).x1);
+  const span=Math.max(0,...twins.map(s=>wide(joined(s)))),whole=sets.filter(s=>s.length===1&&Math.abs(wide(s[0])-span)<=3).length;
+  if(twins.length<2||twins.length+whole<Math.max(3,sets.length-1)||Math.min(...apart)<span*1.5)continue;
+  if(!twins.every(s=>Math.abs(wide(s[0])-wide(s[1]))<=3&&Math.abs(high(s[0])-high(s[1]))<=3))continue;
+  for(const s of twins){made.push(joined(s));for(const b of s)done.add(b);}
+ }
+ return [...boxes.filter(b=>!done.has(b)),...made];
+}
 /**
  * Joins loose pieces into sprites. With a number, everything at most that many pixels apart becomes one sprite.
  * With "auto", a small detached part goes to the bigger piece next to it, and so does a bigger part that was
@@ -389,18 +534,22 @@ function sameCut(sheet,b,o){
 function joinPieces(sheet,pieces,gap){
  if(!pieces.length)return [];
  if(gap==='auto'){
-  const list=[...pieces].sort((a,b)=>boxArea(b)-boxArea(a)),groups=[];
+  const list=[...pieces].sort((a,b)=>boxArea(b)-boxArea(a)),groups=[],steps=findSteps(list),stepped=new Set(steps.flat()),swarms=[...steps,...findSwarms(list.filter(b=>!stepped.has(b)))];
+  for(const s of swarms){const box=s.reduce(cover);groups.push({body:box,box,swarm:true});}
+  const taken=new Set(swarms.flat());
   for(const b of list){
+   if(taken.has(b))continue;
    let best=null,least=Infinity;
    for(const g of groups){
+    if(g.swarm)continue;
     const body=g.body,d=distance(b,body),side=Math.max(body.x1-body.x0,body.y1-body.y0),minor=boxArea(b)<=boxArea(body)*.3,small=minor&&Math.max(b.x1-b.x0,b.y1-b.y0)<=20;
     const shared=Math.max(0,Math.min(b.x1,body.x1)-Math.max(b.x0,body.x0))*Math.max(0,Math.min(b.y1,body.y1)-Math.max(b.y0,body.y0));
     const tiny=side<=16&&d<=2;
-    if((shared>=boxArea(b)*.6||small&&d<=Math.max(2,Math.min(10,side*.16))||tiny||minor&&d===1&&sameCut(sheet,b,body))&&d<least){least=d;best=g;}
+    if((shared>=boxArea(b)*.6&&(!body.job||Math.max(b.x1-b.x0,b.y1-b.y0)<=40||closeTo(b,body,12))||small&&d<=Math.max(2,Math.min(10,side*.16))||tiny||minor&&d===1&&sameCut(sheet,b,body))&&d<least){least=d;best=g;}
    }
    if(best)best.box=cover(best.box,b);else groups.push({body:b,box:{x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}});
   }
-  return groups.map(g=>g.box);
+  return gather(groups.map(g=>g.box));
  }
  const area=pieces.reduce(cover),grow=Math.max(0,gap)/2,before=Math.ceil(grow),after=Math.floor(grow);
  const r={x0:area.x0-before,y0:area.y0-before,x1:area.x1+after,y1:area.y1+after},w=r.x1-r.x0,h=r.y1-r.y0,mask=new Uint8Array(w*h),wide=new Uint8Array(w*h);
@@ -475,34 +624,32 @@ export function detect(sheet,{page,cells,tolerance=3,gap='auto',frames=true,hole
   if(!p.cell&&p.job&&loose.some(o=>boxArea(p)<=boxArea(o)*.3&&distance(o,p)<1)){pieces.push(p);continue;}
   if(sideOf(p)>=PANEL&&!p.flat){
    const t=readText(sheet,p,tolerance);
-   if(cell>=p.edge.total*.1?t.lines>=3&&t.glyphs>=25&&t.rest<t.text*.1||t.tight&&t.glyphs>=2&&!t.rest:(t.glyphs>=8||t.tight)&&t.rest<t.text*6){add(p,'text');continue;}
+   if(cell>=p.edge.total*.1?t.lines>=3&&t.glyphs>=25&&t.rest<t.text*.1||t.tight&&t.glyphs>=2&&!t.rest||p.key!==undefined&&t.glyphs>=8&&t.rest<t.text*.1:(t.glyphs>=8||t.tight)&&t.rest<t.text*6){add(p,'text');continue;}
   }
   real.push(p);
  }
  pieces.push(...split);
- const {lines,rest}=findLabels(sheet,pieces),sprites=[],inks=new Map();
- // Tall letters only count as text when the same colour is also used for small text. Two to four shapes in a row
- // that do not read as writing are only a label when they are about as small as the real labels.
- const written=lines.filter(l=>l.tall<=32&&isWriting(l)),small=new Set(written.map(l=>l.ink)),most=Math.max(0,...written.map(l=>l.tall));
- for(let i=lines.length;i--;){const l=lines[i];if(l.tall>40&&(!small.has(l.ink)||l.tall>most*2)||most&&l.tall>most*1.5&&!isWriting(l))rest.push(...new Set(lines.splice(i,1)[0].parts.map(p=>p.from||p)));}
+ const found=findLabels(sheet,pieces),bodies=found.rest.filter(b=>b.ink<0),filled=real.filter(p=>p.key===undefined).length,made=filled>=10&&filled>bodies.filter(b=>sideOf(b)>=PANEL).length;
+ const {labels:lines,lettering,rest,beside}=sortLines(found.lines,found.rest,made),sprites=[];
+ // Between loose drawings a tiny square is a spark with its glow, not a frame, and a ring beside a label is the letter O.
+ if(!made)for(let i=real.length;i--;){const p=real[i];if(p.cell||!p.job||longest(p)>64)continue;p.ink=inkOf(sheet,p);if(longest(p)<=8||p.ink>=0&&beside(p))rest.push(...real.splice(i,1));}
  // On a sheet made of frames, a strip without any frame is a title bar; loose art on it is decoration.
  const under=b=>{const back=(b.job||b.on)?.isBg,p=back&&[[b.x0-1,b.y0],[b.x1,b.y1-1],[b.x0,b.y0-1],[b.x1-1,b.y1]].find(([x,y])=>x>=0&&y>=0&&x<sheet.w&&y<sheet.h&&back[sheet.idx[y*sheet.w+x]]);return p?sheet.idx[p[1]*sheet.w+p[0]]:-1;};
  const framed=new Set(real.filter(p=>p.cell).map(under)),titled=new Set(lines.map(l=>under(l.parts[0])));
- const bodies=rest.filter(b=>b.ink<0),made=real.length>=10&&real.length>bodies.filter(b=>sideOf(b)>=PANEL).length;
  const heading=b=>made&&framed.size&&titled.has(under(b))&&!framed.has(under(b));
  // A plain bar that lines up with the frame beside it belongs to that strip of frames.
  const inStrip=b=>b.area===boxArea(b)&&real.some(p=>distance(p,b)<=2&&(p.y0===b.y0&&p.y1===b.y1||p.x0===b.x0&&p.x1===b.x1));
  const signs=boxes.length;
- for(const l of lines){add(l,'text');inks.set(l.ink,Math.max(inks.get(l.ink)||0,l.y1-l.y0));}
+ for(const l of lines)add(l,'text');
  for(const b of rest){
   const w=b.x1-b.x0,h=b.y1-b.y0,flat=b.ink>=0;
   if(inStrip(b))sprites.push(b);
-  else if((flat||made)&&Math.max(w,h)>=24&&(Math.min(w,h)<=2||b.area<w*h*(w>=h*4||h>=w*4?.14:.06)))add(b,'line');
+  else if((flat||made)&&Math.max(w,h)>=24&&(Math.min(w,h)<=2||b.area<w*h*(w>=h*4||h>=w*4?.14:.06))&&(made||isRuled(b)&&Math.max(w/sheet.w,h/sheet.h)>=.25))add(b,'line');
   else if(heading(b))add(b,'text');
   // The same goes for loose single-colour bits: arrows, equal signs, colour keys.
   else if(made&&flat&&!(b.area===w*h&&sideOf(b)>=8))add(b,'text');
   else if(flat&&bodies.some(o=>o!==b&&boxArea(o)>boxArea(b)*3&&distance(o,b)<=Math.min(10,Math.max(o.x1-o.x0,o.y1-o.y0)*.16))&&!lines.some(l=>l.ink===b.ink&&distance(l,b)<=6))sprites.push(b);
-  else if(flat&&inks.has(b.ink)&&(h<=inks.get(b.ink)*1.5&&w<=Math.max(h*3,16)||lines.some(l=>l.ink===b.ink&&distance(l,b)<=14&&Math.max(w,h)<=(l.y1-l.y0)*3)))add(b,'text');
+  else if(flat&&beside(b))add(b,'text');
   else if(!flat&&h<=80&&b.area>=60){const t=readText(sheet,b,tolerance);if(t.glyphs>=3&&t.rest<t.text*.5)add(b,'text');else sprites.push(b);}
   else sprites.push(b);
  }
@@ -511,9 +658,12 @@ export function detect(sheet,{page,cells,tolerance=3,gap='auto',frames=true,hole
  for(const b of sprites)if(b.job?.isBg)for(let y=b.y0;y<b.y1;y++)for(let x=b.x0,i=y*sheet.w+x;x<b.x1;x++,i++)if(b.job.isBg[sheet.idx[i]]&&clears(holes,sheet.colors[sheet.idx[i]]))sheet.bg[i]=1;
  // Gaps between tiles can come out as pieces of their own; a piece of plain transparency is not a sprite.
  const clear=sheet.colors.indexOf(0);if(clear>=0)for(let i=0;i<sheet.bg.length;i++)if(sheet.idx[i]===clear)sheet.bg[i]=1;
- for(const b of joinPieces(sheet,sprites,gap))if(contentBox(sheet.bg,sheet.w,b))add(b,'sprite');
+ let whole=joinPieces(sheet,sprites,gap);
+ for(const l of lettering){const own=whole.filter(b=>overlaps(b,l));if(own.length>1)whole=[...whole.filter(b=>!own.includes(b)),own.reduce(cover)];}
+ for(const b of whole)if(contentBox(sheet.bg,sheet.w,b))add(b,'sprite');
  for(const p of real){
   if(!p.cell&&heading(p)){add(p,'text');continue;}
+  if(!p.cell&&whole.some(o=>boxArea(p)<=boxArea(o)*.3&&p.x0>=o.x0&&p.x1<=o.x1&&p.y0>=o.y0&&p.y1<=o.y1))continue;
   clearFrame(sheet,p,isCell,holes,tolerance);
   if(contentBox(sheet.bg,sheet.w,p))add(p,'sprite');else add(p,'empty');
  }
