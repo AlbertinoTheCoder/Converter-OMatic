@@ -148,8 +148,8 @@ export async function distribution(req,res,{origin,isIdle,shutdown}){
   if(key==='history/clear'&&verb==='POST'){await mkdir(indexPath(),{recursive:true});await atomicJson(join(indexPath(),'clear.json'),{at:Date.now()});return respond(200,{ok:true});}
   if(key==='history'&&verb==='POST'){
    const filename=storedName(decodeURIComponent(req.headers['x-filename']||'media'));
-   if(!/\.(png|webp|gif)$/i.test(filename))return respond(400,{error:'only image exports use this endpoint'});
-   let count=0;async function* limit(){for await(const chunk of req){count+=chunk.length;if(count>136*1024*1024)throw Error('image exceeds archive limit');yield chunk;}}
+   if(!/\.(png|webp|gif|zip)$/i.test(filename))return respond(400,{error:'only image and sprite exports use this endpoint'});
+   let count=0;async function* limit(){for await(const chunk of req){count+=chunk.length;if(count>136*1024*1024)throw Error('export exceeds archive limit');yield chunk;}}
    activeFiles++;
    try{return respond(201,await persist({name:filename,stream:limit()}));}finally{activeFiles--;}
   }

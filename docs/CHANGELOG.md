@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sprite ZIPs now stay in the history after the app restarts.
+
 ## 1.0.9
 
 - Added a **spritesheet cutter**. Drop one or many sheets and it finds the background and every sprite by itself, then saves each sprite as a transparent PNG with its original pixels.

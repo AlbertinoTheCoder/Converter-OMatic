@@ -74,10 +74,13 @@ test('installed backend detects signed release, refuses unauthenticated shutdown
   assert.equal((await call('shutdown',{method:'POST'})).status,403);
   const a=await call('history',{method:'POST',headers:{Origin:origin,'X-Converter':'1','X-Filename':'saved-test.png'},body:Buffer.from('persisted result fixture')});
   assert.equal(a.status,201);const img=await a.json();
+  const post=name=>call('history',{method:'POST',headers:{Origin:origin,'X-Converter':'1','X-Filename':name},body:Buffer.from('sprites')});
+  const pack=await post('sheet.zip');assert.equal(pack.status,201);assert.equal(await(await fetch(origin+(await pack.json()).href)).text(),'sprites');
+  assert.equal((await post('tool.exe')).status,400);
   await stop();
   await new Promise(r=>feed.close(r));
   await start('http://127.0.0.1:1/latest');
-  const list=await(await call('history')).json();assert.equal(list.records[0].name,'saved-test.png');
+  const list=await(await call('history')).json();assert.deepEqual(list.records.map(r=>r.name).sort(),['saved-test.png','sheet.zip']);
   assert.equal(await(await fetch(origin+img.href)).text(),'persisted result fixture');
   assert.equal(JSON.parse(await readFile(join(data,'settings.json'),'utf8')).hardwareAcceleration,false);
   await check('offline');
