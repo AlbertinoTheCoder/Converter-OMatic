@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.11
+
+- Tidied the sidebar: five fuller groups instead of nine, roomier rows, a list that scrolls with a soft fade, and settings always visible at the bottom with the version number.
+- The **spritesheet cutter** now leaves out labels with a drop shadow, keeps black outlines on sheets with loose sprites, and cuts outlined frames that share a border one by one.
+
 ## 1.0.10
 
 - Sprite ZIPs now stay in the history after the app restarts.

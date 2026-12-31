@@ -18,11 +18,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>converter o’matic</title><link rel="icon" type="image/png" sizes="32x32" href="/tab-icon-v2.png">
 <style>
 :root{color-scheme:dark;--bg:#0d1210;--panel:#151c18;--line:#2b3731;--muted:#a3b0a8;--lime:#c4ff72;--red:#ff9eaa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f7f3;font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
-.layout{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr);transition:grid-template-columns .36s cubic-bezier(.22,.8,.26,1)}.layout.collapsed{grid-template-columns:68px minmax(0,1fr)}.sidebar{background:#101613;border-right:1px solid var(--line);padding:18px 12px 10px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden auto;scrollbar-width:none}.brand{font-size:20px;letter-spacing:-.06em;font-weight:850;line-height:1.05;display:flex;align-items:center;gap:11px;padding:0 6px 14px;white-space:nowrap}.brand-mark{background:var(--lime);border-radius:9px;color:#192111;width:32px;height:32px;display:grid;place-items:center;flex:none}.brand span span{color:var(--lime)}.nav-group{color:#8a998f;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:8px 12px 2px;white-space:nowrap}.nav-btn{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:6px 12px;line-height:20px;font-size:14px;position:relative;transition:color .2s;color:#bccac1;border:0;background:transparent;border-radius:9px;white-space:nowrap;font-weight:650}.nav-btn:hover{color:#f2f7f3}.nav-btn.active{color:var(--lime)}.icon{width:19px;height:19px;display:inline-grid;place-items:center;flex:none;font-size:18px}.side-bottom{margin-top:auto;padding-top:14px}.collapse{color:#a3b0a8;background:transparent;border:0;padding:8px 12px;display:flex;gap:12px;align-items:center;white-space:nowrap}.collapsed .brand-text,.collapsed .nav-text,.collapsed .nav-group,.collapsed .collapse-text{opacity:0}.mobilebar{display:none}
+.layout{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr);transition:grid-template-columns .36s cubic-bezier(.22,.8,.26,1)}.layout.collapsed{grid-template-columns:68px minmax(0,1fr)}.sidebar{background:#101613;border-right:1px solid var(--line);padding:18px 12px 10px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;container-type:inline-size}.brand{font-size:20px;letter-spacing:-.06em;font-weight:850;line-height:1.05;display:flex;align-items:center;gap:11px;padding:0 6px 14px;white-space:nowrap}.brand-mark{background:var(--lime);border-radius:9px;color:#192111;width:32px;height:32px;display:grid;place-items:center;flex:none}.brand span span{color:var(--lime)}.icon{width:19px;height:19px;display:inline-grid;place-items:center;flex:none;font-size:18px}.mobilebar{display:none}
 main{min-width:0;padding:48px clamp(24px,6vw,88px);max-width:1450px;width:100%;margin:0 auto}.eyebrow{font-size:12px;color:var(--lime);text-transform:uppercase;font-weight:800;letter-spacing:.1em;margin:0 0 8px}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.055em;margin:0 0 8px}h2{font-size:16px;margin:0}p{margin:0;color:var(--muted)}.intro{margin-bottom:28px}.content{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.workspace{min-width:0}.section{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:20px;margin-bottom:16px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.hint{font-size:13px;color:var(--muted)}
 .drop{position:relative;border:1px dashed #52665b;border-radius:12px;min-height:160px;padding:26px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;transition:border-color .15s,background .15s}.drop:hover,.drop.drag{border-color:var(--lime);background:#17231a}.drop-icon{font-size:24px;color:var(--lime)}.drop button,.link-button{border:0;background:none;color:var(--lime);padding:0;font-weight:700}.drop input{position:absolute;width:1px;height:1px;opacity:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:13px;font-weight:700;color:#d7e0da}.field input,.field select{background:#0b100d;border:1px solid #3a4a42;border-radius:9px;color:#f2f7f3;padding:10px 12px;width:100%;min-width:0}.field input[type=range]{accent-color:var(--lime);padding:0;border:0}.span2{grid-column:1/-1}.primary,.secondary,.danger{border-radius:9px;padding:10px 15px;font-weight:800;border:1px solid transparent;transition:filter .2s,transform .14s,box-shadow .14s,background .2s,border-color .2s}.primary{background:var(--lime);color:#19210f}.primary:hover{filter:brightness(1.09)}.secondary{background:#1f2924;color:#eee;border-color:#3a4a42}.danger{background:transparent;color:var(--red);border-color:#63414a}.primary:disabled,.secondary:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .file-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid #28332d}.thumb{width:44px;height:44px;border-radius:8px;background:#28332d;object-fit:cover;display:grid;place-items:center;color:var(--lime);font-weight:800;font-size:11px}.file-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta,.status{font-size:12px;color:var(--muted)}.status{margin-top:5px;overflow-wrap:anywhere}.status.error,.error-text{color:var(--red)}.status.done{color:var(--lime)}.progress{height:5px;background:#28332d;border-radius:8px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:var(--lime);width:0;transition:width .5s cubic-bezier(.22,.8,.26,1)}.row-actions{display:flex;gap:8px;align-items:center}.row-actions button,.row-actions a{background:#28332d;color:#eee;border:0;border-radius:7px;padding:7px 9px;text-decoration:none;font-size:12px}.row-format{max-width:110px;background:#0b100d;color:white;border:1px solid #3a4a42;border-radius:8px;padding:6px}.history{position:sticky;top:32px}.history-list{margin-top:14px}.history-item{padding:10px 0;border-top:1px solid var(--line);font-size:13px}.history-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.empty,.notice{font-size:13px;color:var(--muted)}.notice{margin-top:10px}.error-text{white-space:pre-wrap;overflow-wrap:anywhere}.preview{max-width:100%;max-height:320px;display:block;border-radius:10px;margin-top:14px}.preview[hidden]{display:none}.download-link{color:var(--lime)}
-@media(max-width:1000px){.content{grid-template-columns:1fr}.history{position:static}.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 16px}}@media(max-width:700px){.layout,.layout.collapsed{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;width:250px;transform:translateX(-100%);transition:transform .34s cubic-bezier(.22,.8,.26,1)}.sidebar.open{transform:translateX(0);box-shadow:0 0 0 100vmax #0009}.collapsed .brand-text,.collapsed .nav-text,.collapsed .nav-group{opacity:1}.mobilebar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:850}.mobilebar button{background:#1f2924;color:white;border:0;border-radius:8px;width:38px;height:38px;font-size:21px}.mobilebar span{color:var(--lime)}main{padding:28px 18px}.side-bottom{display:none}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.file-row{grid-template-columns:40px minmax(0,1fr)}.row-actions{grid-column:2;flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1000px){.content{grid-template-columns:1fr}.history{position:static}.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 16px}}@media(max-width:700px){.layout,.layout.collapsed{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;width:250px;transform:translateX(-100%);transition:transform .34s cubic-bezier(.22,.8,.26,1)}.sidebar.open{transform:translateX(0);box-shadow:0 0 0 100vmax #0009}.mobilebar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:850}.mobilebar button{background:#1f2924;color:white;border:0;border-radius:8px;width:38px;height:38px;font-size:21px}.mobilebar span{color:var(--lime)}main{padding:28px 18px}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.file-row{grid-template-columns:40px minmax(0,1fr)}.row-actions{grid-column:2;flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .custom-select{position:relative}.custom-select select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.custom-select>button{width:100%;text-align:left;color:#f2f7f3;background:#0b100d;border:1px solid #3a4a42;border-radius:9px;padding:10px 34px 10px 12px;position:relative}.custom-select>button:after{content:'';position:absolute;right:15px;top:calc(50% - 6px);width:7px;height:7px;border:solid #a3b0a8;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s cubic-bezier(.22,.8,.26,1)}.custom-select.open>button:after{transform:translateY(4px) rotate(225deg)}.options{display:none;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.26,1),display .22s allow-discrete;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;max-height:220px;overflow:auto;background:#1f2924;border:1px solid #44564c;border-radius:9px;box-shadow:0 12px 28px #0008;padding:4px}.custom-select.open .options{display:block;opacity:1;transform:none}@starting-style{.custom-select.open .options{opacity:0;transform:translateY(-6px)}}.options button{display:block;text-align:left;width:100%;background:none;color:#eee;border:0;padding:8px;border-radius:6px}.options button:hover,.options button[aria-selected=true]{background:#25331c;color:var(--lime)}
 .icon svg,.mobilebar button svg{width:19px;height:19px;display:block;stroke:currentColor}.mobilebar button{display:grid;place-items:center}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid var(--line)}.toggle-copy strong{display:block}.toggle{position:relative;width:44px;height:25px;flex:none}.toggle input{position:absolute;opacity:0;width:1px;height:1px}.toggle span{position:absolute;inset:0;background:#43534a;border-radius:20px;transition:background .25s}.toggle span:after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .32s cubic-bezier(.3,1.4,.5,1),background .25s}.toggle input:checked+span{background:var(--lime)}.toggle input:checked+span:after{background:#1b2512;transform:translateX(19px)}.toggle input:focus-visible+span{outline:2px solid white;outline-offset:3px}
@@ -92,28 +92,37 @@ h1,h2,.brand,.mobilebar,.nav-group,.eyebrow,.primary,.thumb,.history-type{font-f
 @media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,300px)}}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr);margin-bottom:20px}.machine{width:min(100%,300px)}}
 
-/* Navigation */
-#nav{position:relative}
-.nav-pill{position:absolute;left:0;right:0;top:0;height:34px;border-radius:9px;background:#25331c;pointer-events:none;transition:transform .42s var(--ease),height .3s var(--ease)}
+/* Navigation: the brand and the footer stay put, the tools scroll between them. */
+.nav-scroll{--above:0px;--below:0px;flex:1;min-height:0;margin:0 -12px;padding:0 12px;overflow:hidden auto;scroll-padding-block:52px;
+ /* Rows fade out where more follow. The second layer keeps the scrollbar whole. */
+ mask:linear-gradient(#0000,#000 var(--above),#000 calc(100% - var(--below)),#0000) no-repeat,linear-gradient(#000 0 0) 100% 0/10px 100% no-repeat}
+#nav{position:relative;width:100cqw;padding-bottom:12px}
+@media(forced-colors:none){.nav-scroll::-webkit-scrollbar-track{background:none}.nav-scroll::-webkit-scrollbar-thumb{background:#2b3731}.sidebar:hover .nav-scroll::-webkit-scrollbar-thumb{background:#465a4f}.sidebar .nav-scroll::-webkit-scrollbar-thumb:hover{background:#64796d}}
+.nav-group{position:relative;margin:20px 12px 6px;color:#8a998f;font-size:11px;line-height:16px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;transition:color .2s var(--ease)}
+.nav-group:first-of-type{margin-top:6px}#nav-workflows .nav-group{margin-top:20px}
+.nav-group:before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#3a4a42;opacity:0;transition:opacity .2s var(--ease)}
+.nav-btn,.nav-more,.collapse{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:7px 12px;border:0;border-radius:9px;background:none;color:#bccac1;font-size:14px;line-height:20px;font-weight:650;text-align:left;white-space:nowrap;transition:color .2s}
+.nav-btn[hidden]{display:none}
+.nav-btn:hover,.nav-more:hover,.collapse:hover{color:var(--text)}.nav-btn.active{color:var(--lime)}
+.nav-more,.collapse{color:#a3b0a8}
+.sidebar button:focus-visible{outline-offset:-2px}
+.nav-pill{position:absolute;left:0;right:0;top:0;height:34px;border-radius:9px;background:#25331c;pointer-events:none;transition:transform .42s var(--ease),height .3s var(--ease),opacity .2s var(--ease)}
 .nav-pill:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--lime)}
+.nav-pill.off{opacity:0}
 .nav-btn .icon svg{transition:transform .3s var(--spring)}.nav-btn:hover .icon svg{transform:scale(1.14)}
-.brand-text,.nav-text,.nav-group,.collapse-text{transition:opacity .2s var(--ease)}
-.collapse svg{transition:transform .35s var(--ease)}.collapsed .collapse svg{transform:scaleX(-1)}
-
-@media(min-width:701px) and (max-height:980px){.nav-btn{padding-block:5px}.nav-group{margin-top:5px}}
+.brand-text,.nav-text,.collapse-text,.nav-hint{transition:opacity .2s var(--ease)}
+.collapse svg,.nav-more svg{transition:transform .35s var(--ease)}.collapsed .collapse svg{transform:scaleX(-1)}.nav-more[aria-expanded=true] svg{transform:scaleY(-1)}
 #nav-workflows .nav-text{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.nav-hint,.nav-more{font-size:13px;color:#8a998f;padding:4px 12px;margin:0;white-space:nowrap;transition:opacity .2s var(--ease)}
-.nav-more{display:block;width:100%;border:0;background:none;text-align:left;font-weight:650}.nav-more:hover{color:var(--lime)}
-.collapsed :is(.nav-hint,.nav-more){opacity:0;pointer-events:none}
-.nav-btn[data-tool^=workflow]{position:relative}
+.nav-hint{padding:5px 12px 5px 43px;font-size:13px;color:#8a998f;white-space:nowrap}
 .nav-btn.busy .icon{position:relative}.nav-btn.busy .icon:after{content:'';position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--lime);border:2px solid #101613;animation:nav-busy 1.4s ease-in-out infinite alternate}
 @keyframes nav-busy{from{opacity:.45}to{opacity:1}}
-/* Identical icons say nothing once the names are hidden, so the collapsed sidebar shows initials. */
-#workflow-list .icon b{display:none;width:21px;height:21px;border:1.5px solid currentColor;border-radius:6px;place-items:center;font:600 12px/1 var(--display)}
-@media(min-width:701px){.collapsed #workflow-list .icon svg{display:none}.collapsed #workflow-list .icon b{display:grid}}
-.side-bottom{position:sticky;bottom:-10px;z-index:1;background:#101613}
+/* Saved workflows carry their initial, so they differ from the builder and from each other when the names are hidden. */
+#workflow-list .icon b{display:grid;width:20px;height:20px;border:1.5px solid currentColor;border-radius:6px;place-items:center;font:600 11px/1 var(--display)}
+.side-bottom{position:relative;flex:none;padding-top:10px;border-top:1px solid var(--line)}
+.side-bottom .nav-pill{top:10px}
+@media(min-width:701px){.collapsed :is(.brand-text,.nav-text,.collapse-text,.nav-hint,.dist-version){opacity:0}.collapsed .nav-group{color:#0000}.collapsed .nav-group:before{opacity:1}.collapsed #nav>.nav-group:first-of-type:before{opacity:0}}
+@media(max-width:700px){.sidebar{visibility:hidden;transition:transform .34s var(--ease),visibility .34s}.sidebar.open{visibility:visible}.collapse,.side-bottom:has([data-tool=preferences][hidden]){display:none}}
 #title{overflow-wrap:anywhere}#title.long{font-size:clamp(1.6rem,2.6vw,2.2rem);line-height:1.1}
-@media(max-width:700px){.collapsed :is(.nav-hint,.nav-more){opacity:1;pointer-events:auto}}
 
 /* Controls */
 .primary{box-shadow:inset 0 -3px #8fc244;padding-bottom:12px;letter-spacing:.005em}
@@ -161,7 +170,7 @@ select{appearance:none}
   <line x1="4" x2="20" y1="6" y2="6" />
   <line x1="4" x2="20" y1="18" y2="18" />
 </svg></button><div>converter <span>o’matic</span></div></div><div class="layout" id="layout"><aside class="sidebar" id="sidebar" aria-label="tools">
-<div class="brand"><div class="brand-mark">c</div><span class="brand-text">converter<br><span>o’matic</span></span></div><nav id="nav">
+<div class="brand"><div class="brand-mark">c</div><span class="brand-text">converter<br><span>o’matic</span></span></div><div class="nav-scroll" id="nav-scroll"><nav id="nav">
 <div class="nav-group">convert</div><button class="nav-btn active" data-tool="convert"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-repeat-2"
@@ -179,7 +188,9 @@ select{appearance:none}
   <path d="M13 18H7a2 2 0 0 1-2-2V6" />
   <path d="m22 15-3 3-3-3" />
   <path d="M11 6h6a2 2 0 0 1 2 2v10" />
-</svg></span><span class="nav-text">universal converter</span></button><button class="nav-btn" data-tool="codec"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="nav-text">codec converter</span></button><button class="nav-btn" data-tool="batch"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+</svg></span><span class="nav-text">universal converter</span></button>
+<button class="nav-btn" data-tool="codec"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="nav-text">codec converter</span></button>
+<button class="nav-btn" data-tool="batch"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-files"
   xmlns="http://www.w3.org/2000/svg"
@@ -196,41 +207,7 @@ select{appearance:none}
   <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" />
   <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />
 </svg></span><span class="nav-text">batch conversion</span></button>
-<div class="nav-group">automate</div><button class="nav-btn" data-tool="workflow"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="7" height="6" rx="1.5"/><rect x="14.5" y="14" width="7" height="6" rx="1.5"/><path d="M9.5 7H12v10h2.5"/></svg></span><span class="nav-text">workflow builder</span></button><div id="nav-workflows"><div class="nav-group">workflows</div><div id="workflow-list"></div></div><div class="nav-group">edit</div><button class="nav-btn" data-tool="trim"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M14 10l7-7M8.2 15.8 12 12"/></svg></span><span class="nav-text">video trimmer</span></button><button class="nav-btn" data-tool="merge"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8M8 10h4m-2-2v4"/></svg></span><span class="nav-text">video merger</span></button><button class="nav-btn" data-tool="clean"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2m4-6v10m5-14v18m5-15v12m4-7v2"/></svg></span><span class="nav-text">audio cleaner</span></button><div class="nav-group">compress</div><button class="nav-btn" data-tool="compress"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
-<svg
-  class="lucide lucide-minimize-2"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <polyline points="4 14 10 14 10 20" />
-  <polyline points="20 10 14 10 14 4" />
-  <line x1="14" x2="21" y1="10" y2="3" />
-  <line x1="3" x2="10" y1="21" y2="14" />
-</svg></span><span class="nav-text">video compressor</span></button><div class="nav-group">download</div><button class="nav-btn" data-tool="download"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
-<svg
-  class="lucide lucide-download"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  <polyline points="7 10 12 15 17 10" />
-  <line x1="12" x2="12" y1="15" y2="3" />
-</svg></span><span class="nav-text">video downloader</span></button>
-<div class="nav-group">image</div><button class="nav-btn" data-tool="pixel"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg></span><span class="nav-text">pixel art scaler</span></button><button class="nav-btn" data-tool="sheet"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 16v-2h2m3 0h2v2m0 3v2h-2m-3 0h-2v-2"/></svg></span><span class="nav-text">spritesheet cutter</span></button><div class="nav-group">utilities</div><button class="nav-btn" data-tool="inspect"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 10v3m0-5v.1"/></svg></span><span class="nav-text">media inspector</span></button><button class="nav-btn" data-tool="upscale"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 16 8-8m-5 0h5v5"/></svg></span><span class="nav-text">image upscaler</span></button><button class="nav-btn" data-tool="gif"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<button class="nav-btn" data-tool="gif"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-film"
   xmlns="http://www.w3.org/2000/svg"
@@ -251,7 +228,8 @@ select{appearance:none}
   <path d="M17 3v18" />
   <path d="M17 7.5h4" />
   <path d="M17 16.5h4" />
-</svg></span><span class="nav-text">gif maker</span></button><button class="nav-btn" data-tool="extract"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+</svg></span><span class="nav-text">gif maker</span></button>
+<button class="nav-btn" data-tool="extract"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-audio-lines"
   xmlns="http://www.w3.org/2000/svg"
@@ -270,7 +248,52 @@ select{appearance:none}
   <path d="M14 8v7" />
   <path d="M18 5v13" />
   <path d="M22 10v3" />
-</svg></span><span class="nav-text">audio extractor</span></button><button class="nav-btn" data-tool="word-finder"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5"/></svg></span><span class="nav-text">word finder</span></button><button class="nav-btn" data-tool="code-translator"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/></svg></span><span class="nav-text">code translator</span></button><div class="nav-group">app</div><button class="nav-btn" data-tool="preferences"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+</svg></span><span class="nav-text">audio extractor</span></button>
+<div id="nav-workflows"><div class="nav-group">workflows</div><button class="nav-btn" data-tool="workflow"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="7" height="6" rx="1.5"/><rect x="14.5" y="14" width="7" height="6" rx="1.5"/><path d="M9.5 7H12v10h2.5"/></svg></span><span class="nav-text">workflow builder</span></button><div id="workflow-list"></div></div>
+<div class="nav-group">edit</div><button class="nav-btn" data-tool="trim"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 21 21M14 10l7-7M8.2 15.8 12 12"/></svg></span><span class="nav-text">video trimmer</span></button>
+<button class="nav-btn" data-tool="merge"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8M8 10h4m-2-2v4"/></svg></span><span class="nav-text">video merger</span></button>
+<button class="nav-btn" data-tool="compress"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-minimize-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polyline points="4 14 10 14 10 20" />
+  <polyline points="20 10 14 10 14 4" />
+  <line x1="14" x2="21" y1="10" y2="3" />
+  <line x1="3" x2="10" y1="21" y2="14" />
+</svg></span><span class="nav-text">video compressor</span></button>
+<button class="nav-btn" data-tool="clean"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2m4-6v10m5-14v18m5-15v12m4-7v2"/></svg></span><span class="nav-text">audio cleaner</span></button>
+<div class="nav-group">image</div><button class="nav-btn" data-tool="pixel"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg></span><span class="nav-text">pixel art scaler</span></button>
+<button class="nav-btn" data-tool="sheet"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 16v-2h2m3 0h2v2m0 3v2h-2m-3 0h-2v-2"/></svg></span><span class="nav-text">spritesheet cutter</span></button>
+<button class="nav-btn" data-tool="upscale"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 16 8-8m-5 0h5v5"/></svg></span><span class="nav-text">image upscaler</span></button>
+<div class="nav-group">utilities</div><button class="nav-btn" data-tool="inspect"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 10v3m0-5v.1"/></svg></span><span class="nav-text">media inspector</span></button>
+<button class="nav-btn" data-tool="download"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-download"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="7 10 12 15 17 10" />
+  <line x1="12" x2="12" y1="15" y2="3" />
+</svg></span><span class="nav-text">video downloader</span></button>
+<button class="nav-btn" data-tool="word-finder"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5"/></svg></span><span class="nav-text">word finder</span></button>
+<button class="nav-btn" data-tool="code-translator"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/></svg></span><span class="nav-text">code translator</span></button></nav></div><div class="side-bottom"><button class="nav-btn" data-tool="preferences"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-settings"
   xmlns="http://www.w3.org/2000/svg"
@@ -285,7 +308,7 @@ select{appearance:none}
 >
   <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
   <circle cx="12" cy="12" r="3" />
-</svg></span><span class="nav-text">settings</span></button></nav><div class="side-bottom"><button class="collapse" id="collapse" aria-label="collapse sidebar"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
+</svg></span><span class="nav-text">settings</span></button><button class="collapse" id="collapse" aria-label="collapse sidebar"><span class="icon"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-panel-left-close"
   xmlns="http://www.w3.org/2000/svg"
@@ -378,7 +401,7 @@ select{appearance:none}
 const $ = id => document.getElementById(id);
 const isPhoneGateway=location.port === '8789';
 const requestId=()=>crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),(x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('');
-const newModes={trim:['edit','video trimmer','cut a section with a precise timeline.'],merge:['edit','video merger','join your clips in the order you want.'],clean:['edit','audio cleaner','remove background noise or separate vocals locally.'],inspect:['utilities','media inspector','see what is inside a media file.'],upscale:['utilities','image upscaler','restore detail at 2x or 4x with local ai.']};
+const newModes={trim:['edit','video trimmer','cut a section with a precise timeline.'],merge:['edit','video merger','join your clips in the order you want.'],clean:['edit','audio cleaner','remove background noise or separate vocals locally.'],inspect:['utilities','media inspector','see what is inside a media file.'],upscale:['image','image upscaler','restore detail at 2x or 4x with local ai.']};
 let mediaUI=null;
 window.setupConverterMedia=init=>{mediaUI=init({mount:$('media-tools'),recordHistory:job=>{history=history.filter(h=>h.id!==job.id);history.unshift(job.history||{name:job.outputName,id:job.id,size:job.outputSize,encoder:job.encoder});renderHistory();},saveOutput:(event,id,status)=>saveToPreferredFolder(event,id,status)});mediaUI.select(mode);};
 const recordBlob=(name,blob)=>{void distHistory('pixel',name,blob);const href=URL.createObjectURL(blob);history.unshift({name,href,size:blob.size});let count=0;history=history.filter(h=>{if(!h.href?.startsWith('blob:')||++count<=12)return true;URL.revokeObjectURL(h.href);return false;});renderHistory();};
@@ -387,7 +410,7 @@ window.setupConverterPixel=init=>{pixelUI=init({mount:$('pixel-tool'),recordHist
 window.setupConverterSheet=init=>{sheetUI=init({mount:$('sheet-tool'),recordHistory:recordBlob});sheetUI.select(mode==='sheet');};
 let workflowUI=null;
 window.setupConverterWorkflows=init=>{workflowUI=init({mount:$('workflow-tool'),pages:$('workflow-page'),onList:showWorkflows,onBusy:markBusy,go:name=>selectTool(name),recordHistory:job=>{history=history.filter(h=>h.id!==job.id);history.unshift(job.history||{name:job.outputName,id:job.id,size:job.outputSize});renderHistory();},saveOutput:(event,id,status)=>saveToPreferredFolder(event,id,status)});workflowUI.select(mode==='workflow');};
-const modes={...newModes,workflow:['automate','workflow builder','chain your tools once, then run them on one file or a whole batch.'],'code-translator':['utilities','code translator','turn text into code and back without sending it anywhere.'],pixel:['image','pixel art scaler','resize your sprites without blurring or blending their pixels.'],sheet:['image','spritesheet cutter','find every sprite on a sheet and save each one as its own transparent png.'],'word-finder':['utilities','word finder','search spoken words in local clips and public video links.'],preferences:['app','settings','choose how the converter runs and where files are saved.'],codec:['convert','codec converter','change the video codec without changing your original file.'],convert:['convert','universal converter','convert video, audio and image files on your computer.'],batch:['convert','batch conversion','convert multiple files with shared or individual formats.'],compress:['compress','video compressor','make a video smaller while targeting the size you need.'],download:['download','video downloader','save an authorized video from youtube, tiktok, facebook, instagram or x as mp4 or mp3.'],gif:['utilities','gif maker','choose a clip and preview your animated gif before saving it.'],extract:['utilities','audio extractor','take the audio from a video and choose its output quality.']};
+const modes={...newModes,workflow:['workflows','workflow builder','chain your tools once, then run them on one file or a whole batch.'],'code-translator':['utilities','code translator','turn text into code and back without sending it anywhere.'],pixel:['image','pixel art scaler','resize your sprites without blurring or blending their pixels.'],sheet:['image','spritesheet cutter','find every sprite on a sheet and save each one as its own transparent png.'],'word-finder':['utilities','word finder','search spoken words in local clips and public video links.'],preferences:['app','settings','choose how the converter runs and where files are saved.'],codec:['convert','codec converter','change the video codec without changing your original file.'],convert:['convert','universal converter','convert video, audio and image files on your computer.'],batch:['convert','batch conversion','convert multiple files with shared or individual formats.'],compress:['edit','video compressor','make a video smaller while targeting the size you need.'],download:['utilities','video downloader','save an authorized video from youtube, tiktok, facebook, instagram or x as mp4 or mp3.'],gif:['convert','gif maker','choose a clip and preview your animated gif before saving it.'],extract:['convert','audio extractor','take the audio from a video and choose its output quality.']};
 let mode='convert',entries=[],history=[],linkController,previewUrl,appSettings={hardwareAcceleration:true,preferredEncoder:'auto',downloadFolder:'',videoQuality:'balanced',audioQuality:'high',autoCleanup:true};
 const supported={video:['mp4','mov','webm','avi','mkv'],audio:['mp3','wav','flac','aac','ogg','m4a'],image:['png','jpg','webp','bmp','tiff','ico']};
 const allFileTypes=$('files').accept='.mp4,.mov,.webm,.avi,.mkv,.mp3,.wav,.flac,.aac,.ogg,.m4a,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.ico';
@@ -499,11 +522,34 @@ const machine=(()=>{
  return {select,queue};
 })();
 
-const nav=$('nav'),pill=document.createElement('span');pill.className='nav-pill';nav.prepend(pill);
-function placePill(){const active=nav.querySelector('.nav-btn.active');if(active){pill.style.transform='translateY('+active.offsetTop+'px)';pill.style.height=active.offsetHeight+'px';}}
-new ResizeObserver(placePill).observe(nav);placePill();
+// Two highlights: one slides through the tools, the other belongs to settings in the footer.
+const nav=$('nav'),scroller=$('nav-scroll'),footer=document.querySelector('.side-bottom'),still=matchMedia('(prefers-reduced-motion:reduce)');
+const pills=[nav,footer].map(box=>{const pill=document.createElement('span');pill.className='nav-pill off';box.prepend(pill);return [box,pill];});
+function placePill(){
+ for(const [box,pill] of pills){
+  const active=box.querySelector('.nav-btn.active'),appears=active&&pill.classList.contains('off');
+  if(appears)pill.style.transition='none';
+  if(active&&box===nav){pill.style.transform='translateY('+active.offsetTop+'px)';pill.style.height=active.offsetHeight+'px';}
+  // Coming back from the footer it fades in on its row instead of sliding there unseen.
+  if(appears){void pill.offsetWidth;pill.style.transition='';}
+  pill.classList.toggle('off',!active);
+ }
+}
+function fadeEdges(){
+ const room=48,rest=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop;
+ scroller.style.setProperty('--above',Math.min(room,scroller.scrollTop)+'px');scroller.style.setProperty('--below',Math.max(0,Math.min(room,rest))+'px');
+}
+// Keep the open tool clear of the faded edges.
+function revealActive(smooth){
+ const active=nav.querySelector('.nav-btn.active');if(!active)return;
+ const room=52,top=active.offsetTop-room,bottom=active.offsetTop+active.offsetHeight+room-scroller.clientHeight;
+ const to=scroller.scrollTop>top?top:scroller.scrollTop<bottom?bottom:null;
+ if(to!==null)scroller.scrollTo({top:to,behavior:smooth&&!still.matches?'smooth':'instant'});
+}
+scroller.addEventListener('scroll',fadeEdges,{passive:true});
+new ResizeObserver(()=>{placePill();fadeEdges();}).observe(nav);new ResizeObserver(()=>{revealActive();fadeEdges();}).observe(scroller);placePill();
 function enterTool(){
- placePill();machine.select();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ placePill();revealActive(true);machine.select();if(still.matches)return;
  const parts=[document.querySelector('.hero>div'),...[...document.querySelectorAll('.workspace .section,.workspace .fx-bar,.workspace .fx-editor,.workspace .sh-bar,.workspace .sh-editor')].filter(el=>el.getClientRects().length)];
  parts.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:Math.min(i,4)*45,easing:'cubic-bezier(.22,.8,.26,1)',fill:'backwards'}));
 }
@@ -522,17 +568,19 @@ function showWorkflows(list){
  if(!modes[mode])selectTool('workflow');else if(mode.startsWith(WORKFLOW)){showHeading();machine.queue();}
 }
 function drawWorkflows(){
- const limit=6,box=$('workflow-list'),glyph=document.querySelector('[data-tool=workflow] .icon'),many=savedWorkflows.length>limit+1;
+ const limit=6,box=$('workflow-list'),many=savedWorkflows.length>limit+1;
  const visible=savedWorkflows.filter((w,i)=>!many||allWorkflows||i<limit||mode===WORKFLOW+w.id);
  box.replaceChildren(...visible.map(w=>{
   const b=document.createElement('button'),name=document.createElement('span'),tool=WORKFLOW+w.id;
   b.className='nav-btn'+(mode===tool?' active':'');b.dataset.tool=tool;b.title=w.name;if(mode===tool)b.setAttribute('aria-current','page');
-  name.className='nav-text';name.textContent=w.name;const mark=glyph.cloneNode(true),letter=document.createElement('b');letter.textContent=[...w.name][0].toUpperCase();letter.setAttribute('aria-hidden','true');mark.append(letter);b.append(mark,name);b.onclick=()=>selectTool(tool);return b;
+  name.className='nav-text';name.textContent=w.name;const mark=document.createElement('span'),letter=document.createElement('b');letter.textContent=[...w.name][0].toUpperCase();letter.setAttribute('aria-hidden','true');mark.className='icon';mark.append(letter);b.append(mark,name);b.onclick=()=>selectTool(tool);return b;
  }));
  if(!savedWorkflows.length){const p=document.createElement('p');p.className='nav-hint';p.textContent='saved workflows appear here';box.append(p);}
  if(many){
-  const b=document.createElement('button');b.className='nav-more';b.type='button';b.setAttribute('aria-expanded',String(allWorkflows));b.title=b.textContent=allWorkflows?'show fewer':'show all '+savedWorkflows.length;
-  b.onclick=()=>{allWorkflows=!allWorkflows;drawWorkflows();box.querySelector('.nav-more').focus({preventScroll:true});};box.append(b);
+  const b=document.createElement('button');b.className='nav-more';b.type='button';b.setAttribute('aria-expanded',String(allWorkflows));const label=document.createElement('span');label.className='nav-text';b.title=label.textContent=allWorkflows?'show fewer':'show all '+savedWorkflows.length;
+  b.innerHTML='<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>';b.append(label);
+  // Focus goes to the first row that was added, or back to this button.
+  b.onclick=()=>{const before=new Set([...box.querySelectorAll('.nav-btn')].map(x=>x.dataset.tool));allWorkflows=!allWorkflows;drawWorkflows();([...box.querySelectorAll('.nav-btn')].find(x=>!before.has(x.dataset.tool))||box.querySelector('.nav-more')).focus();};box.append(b);
  }
  markBusy('none',false);placePill();
 }
@@ -825,8 +873,7 @@ $('save-preferences').onclick=async()=>{
 if(isPhoneGateway){
  const preferences=document.querySelector('[data-tool="preferences"]');
  if(preferences) preferences.hidden=true;
- const workflow=document.querySelector('[data-tool="workflow"]');
- workflow.hidden=true;workflow.previousElementSibling.hidden=true;$('nav-workflows').hidden=true;
+ $('nav-workflows').hidden=true;
  $('save-preferences').disabled=true;
  $('preferences-status').textContent='Settings can only be changed on the PC.';
  $('hardware-status').textContent='Using the PC encoder settings.';

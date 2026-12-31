@@ -55,19 +55,19 @@ Already installed? Run the same command again to update. From 1.0.8 on, **Settin
 | **CONVERT** | Universal converter | Convert video, audio and images; extract MP3, WAV, FLAC, AAC, OGG or M4A from video. |
 | | Codec converter | Convert to H.264 / AVC MP4, H.265 / HEVC MP4 or VP9 WebM without overwriting the original. |
 | | Batch conversion | Queue multiple files with shared or individual formats. |
-| **AUTOMATE** | Workflow builder | Chain tools on a canvas and run them on one file or a batch of up to 100. Saved workflows get their own page in the sidebar. |
+| | GIF maker | Choose a clip and preview the animation before exporting. |
+| | Audio extractor | Extract audio with output quality controls. |
+| **WORKFLOWS** | Workflow builder | Chain tools on a canvas and run them on one file or a batch of up to 100. Saved workflows get their own page in the sidebar. |
 | **EDIT** | Video trimmer | Cut precisely with lossless or frame-accurate options. |
 | | Video merger | Join clips in order, even when their formats differ. |
+| | Video compressor | Target a smaller file size. |
 | | Audio cleaner | Remove background noise or separate vocals and instrumental tracks locally. |
-| **COMPRESS** | Video compressor | Target a smaller file size. |
-| **DOWNLOAD** | Video downloader | Save authorized public media links as MP4 or MP3, with quality and frame-rate controls. |
 | **IMAGE** | Pixel art scaler | Nearest-neighbor, cleanEdge, xBR and Scale2x; preserve sharp pixels and transparency. |
 | | Spritesheet cutter | Find every sprite on a sheet, fix the boxes by hand if needed, and save transparent PNGs in a ZIP. Grid mode included. |
 | | AI image upscaler | Restore images at 2× and 4× with local Real-ESRGAN and a comparison slider. |
-| **UTILITIES** | Word Finder | Find spoken words or phrases in local clips and supported links, with timestamps and clickable transcripts. |
-| | Media inspector | See codec, duration, resolution, streams and other metadata. |
-| | GIF maker | Choose a clip and preview the animation before exporting. |
-| | Audio extractor | Extract audio with output quality controls. |
+| **UTILITIES** | Media inspector | See codec, duration, resolution, streams and other metadata. |
+| | Video downloader | Save authorized public media links as MP4 or MP3, with quality and frame-rate controls. |
+| | Word Finder | Find spoken words or phrases in local clips and supported links, with timestamps and clickable transcripts. |
 | | Code translator | Offline Morse, Base64, binary, hex, URL encoding, ROT13 and Atbash. |
 
 </details>

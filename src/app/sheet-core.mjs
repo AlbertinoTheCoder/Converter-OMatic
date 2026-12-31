@@ -124,8 +124,11 @@ function largestRect(mask,w,h){
  return best;
 }
 
-/** Colours that fill the frames. Black, white and grey only count when most frames use them: they are drawing colours too. */
-function findCellColors(sheet,panels,tolerance){
+/**
+ * Colours that fill the frames. Black, white and grey are drawing colours too, so they only count when most
+ * frames use them and the sheet is made of frames, not of loose drawings with a rectangle here and there.
+ */
+function findCellColors(sheet,panels,loose,tolerance){
  const groups=[];
  for(const p of panels){
   if(p.edge.share<.4||p.flat)continue;
@@ -133,7 +136,9 @@ function findCellColors(sheet,panels,tolerance){
   if(g){g.n++;g.area+=boxArea(p);}else groups.push({color:c,n:1,area:boxArea(p)});
  }
  groups.sort((a,b)=>b.n-a.n);
- return groups.filter((g,i)=>!i||g.n>=2&&g.n>=groups[0].n*.05&&g.area>=groups[0].area*.04&&(g.color===0||saturated(g.color))).map(g=>g.color);
+ const plain=g=>g.color!==0&&!saturated(g.color);
+ if(groups.length&&plain(groups[0])&&groups[0].n<Math.max(3,loose.filter(b=>sideOf(b)>=PANEL&&inkOf(sheet,b)<0).length))return [];
+ return groups.filter((g,i)=>!i||g.n>=2&&g.n>=groups[0].n*.05&&g.area>=groups[0].area*.04&&!plain(g)).map(g=>g.color);
 }
 
 const PANEL=6;
@@ -141,6 +146,7 @@ const PANEL=6;
 function findPanels(sheet,page,tolerance){
  const isPage=lookup(sheet,page,tolerance),panels=[],loose=[],known=new Map();
  let jobs=[carve(sheet,{x0:0,y0:0,x1:sheet.w,y1:sheet.h},isPage)],origin=[{x0:0,y0:0}];
+ const top=jobs[0];
  while(jobs.length){
   const found=[];
   jobs.forEach((job,j)=>{
@@ -166,10 +172,14 @@ function findPanels(sheet,page,tolerance){
   }
   const container=m=>{const v=votes.get(m);return !!v&&(isPage[m]||v.rect>v.rest*1.5&&(v.rects>=v.panels*1.2||v.ringed>=v.panels*.7||v.rects>=v.panels*.8&&v.several>=v.panels*.1));};
   const outer=[...votes.keys()].filter(container),next=[],nextOrigin=[];
+  // Outlined frames that share a border come out as rectangles of plain page next to each other.
+  const plainCell=p=>p.solid&&!p.flat&&p.job!==top&&isPage[p.edge.main]&&p.edge.share>=.95&&!p.job.isBg[p.edge.main];
+  const cellsOf=new Map();for(const p of found)if(plainCell(p))cellsOf.set(p.job,(cellsOf.get(p.job)||0)+1);
   for(const p of found){
+   if(!p.outline&&cellsOf.get(p.job)>1&&plainCell(p))p.outline=p;
    if(p.outline){
     // A ring around plain page that holds a drawing and no frames is a frame itself, minus the ring.
-    const inner=carve(sheet,p.outline,p.job.isBg);
+    const inner=carve(sheet,p.outline,p.outline===p?isPage:p.job.isBg);
     if(inner.islands.length&&!inner.islands.some(i=>i.area>=boxArea(i)*.97&&sideOf(i)>=PANEL&&!uniform(sheet,i))){
      const {x0,y0,x1,y1}=p.outline,f={x0,y0,x1,y1,area:p.outline.area,on:p.job,solid:true};
      f.edge=edgeColors(sheet,f);f.key=f.edge.main;panels.push(f);continue;
@@ -262,7 +272,7 @@ function findText(sheet,pieces){
  const lines=[],rest=[],glyphs=new Map();
  for(const b of pieces){
   const w=b.x1-b.x0,h=b.y1-b.y0;
-  b.ink=inkOf(sheet,b);
+  b.ink??=inkOf(sheet,b);
   if(b.ink<0||h>64||w>h*8&&h>3||w>120)rest.push(b);
   else{const k=b.ink;if(!glyphs.has(k))glyphs.set(k,[]);glyphs.get(k).push(b);}
  }
@@ -303,6 +313,42 @@ function inkOf(sheet,b){
  return ink;
 }
 
+/**
+ * The letters of a label with a hard drop shadow, or null for any other piece. The test is exact: every pixel of the
+ * darkest colour has to be the rest of the piece moved by one fixed distance, which drawings never are.
+ */
+function shadowLetters(sheet,b){
+ const w=b.x1-b.x0,h=b.y1-b.y0;if(h>80||b.area<8)return null;
+ const own=pixelsOf(b),at=i=>sheet.idx[(b.y0+(i/w|0))*sheet.w+b.x0+i%w],light=c=>{const v=sheet.colors[c];return (v&255)+(v>>>8&255)+(v>>>16&255);};
+ let size=0;for(let i=0;i<own.length;i++)if(own[i]){if(b.job.isBg?.[at(i)])own[i]=0;else size++;}
+ let dark=-1;for(let i=0;i<own.length;i++)if(own[i]&&(dark<0||light(at(i))<light(dark)))dark=at(i);
+ const face=new Uint8Array(w*h);let faces=0;for(let i=0;i<own.length;i++)if(own[i]&&at(i)!==dark){if(light(at(i))<light(dark)+150)return null;face[i]=1;faces++;}
+ if(!faces||faces===size)return null;
+ const fits=(dx,dy)=>{
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+   const u=x-dx,v=y-dy,cast=u>=0&&u<w&&v>=0&&v<h&&face[v*w+u];
+   if(!face[i]&&!own[i]===!!cast)return false;
+  }
+  return true;
+ };
+ for(let far=1;far<=4;far++)for(const [dx,dy] of [[far,far],[0,far],[far,0],[-far,far]])if(fits(dx,dy))
+  return components(face,w,h).groups.map(g=>({x0:g.x0+b.x0+Math.min(0,dx),y0:g.y0+b.y0,x1:g.x1+b.x0+Math.max(0,dx),y1:g.y1+b.y0+dy,area:g.area,job:{isBg:b.job.isBg},at:b.at,ink:sheet.colors.length+dark,from:b}));
+ return null;
+}
+/** Finds text like findText, and also reads labels that have a drop shadow. */
+function findLabels(sheet,pieces){
+ const plain=[],letters=[];
+ for(const b of pieces){const l=b.job.label&&(b.ink??=inkOf(sheet,b))<0?shadowLetters(sheet,b):null;if(l)letters.push(...l);else plain.push(b);}
+ const {lines,rest}=findText(sheet,plain);if(!letters.length)return {lines,rest};
+ const found=findText(sheet,letters),back=new Map();
+ for(const b of letters)back.set(b.from,(back.get(b.from)||0)+1);
+ for(const b of found.rest)back.set(b.from,back.get(b.from)-2);
+ // A piece is a label when most of its parts read as letters. Otherwise it goes back untouched.
+ for(const [b,score] of back)if(score<=0)rest.push(b);
+ for(const l of found.lines){const parts=l.parts.filter(p=>back.get(p.from)>0);if(parts.length)lines.push({...l,...parts.reduce(cover),parts});}
+ return {lines,rest};
+}
+
 /** Real writing has letters of about the same height on one baseline. Fingers, teeth and sparks do not. */
 function isWriting(line){
  const sizes=line.parts.map(b=>b.y1-b.y0).sort((a,b)=>a-b),mid=sizes[sizes.length>>1];
@@ -325,24 +371,34 @@ function readText(sheet,b,tolerance,depth=0){
 }
 
 const distance=(a,b)=>Math.max(0,a.x0-b.x1,b.x0-a.x1,a.y0-b.y1,b.y0-a.y1);
+/** True when a one pixel cut runs between two pieces: the lines on both sides of the gap have exactly the same pixels. */
+function sameCut(sheet,b,o){
+ const w=b.x1-b.x0,h=b.y1-b.y0,own=pixelsOf(b),{idx,w:W}=sheet;
+ const side=(n,at,step)=>{
+  const seen=new Set();let hit=0;
+  for(let i=0;i<n;i++){const [x,y]=at(i);if(!own[y*w+x])continue;const p=(b.y0+y)*W+b.x0+x;if(idx[p]!==idx[p+step*2])return false;seen.add(idx[p]);hit++;}
+  return hit>=8&&seen.size>1;
+ };
+ return o.y1===b.y0-1&&side(w,i=>[i,0],-W)||o.y0===b.y1+1&&side(w,i=>[i,h-1],W)||o.x1===b.x0-1&&side(h,i=>[0,i],-1)||o.x0===b.x1+1&&side(h,i=>[w-1,i],1);
+}
 /**
  * Joins loose pieces into sprites. With a number, everything at most that many pixels apart becomes one sprite.
- * With "auto", a small detached part goes to the bigger piece next to it, while two big pieces stay
- * apart even when only one pixel separates them.
+ * With "auto", a small detached part goes to the bigger piece next to it, and so does a bigger part that was
+ * cut off by a one pixel gap. Two big pieces stay apart even when only one pixel separates them.
  */
 function joinPieces(sheet,pieces,gap){
  if(!pieces.length)return [];
  if(gap==='auto'){
-  const list=pieces.map(b=>({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1})).sort((a,b)=>boxArea(b)-boxArea(a)),groups=[];
+  const list=[...pieces].sort((a,b)=>boxArea(b)-boxArea(a)),groups=[];
   for(const b of list){
    let best=null,least=Infinity;
    for(const g of groups){
-    const body=g.body,d=distance(b,body),side=Math.max(body.x1-body.x0,body.y1-body.y0),small=boxArea(b)<=boxArea(body)*.3;
+    const body=g.body,d=distance(b,body),side=Math.max(body.x1-body.x0,body.y1-body.y0),minor=boxArea(b)<=boxArea(body)*.3,small=minor&&Math.max(b.x1-b.x0,b.y1-b.y0)<=20;
     const shared=Math.max(0,Math.min(b.x1,body.x1)-Math.max(b.x0,body.x0))*Math.max(0,Math.min(b.y1,body.y1)-Math.max(b.y0,body.y0));
     const tiny=side<=16&&d<=2;
-    if((shared>=boxArea(b)*.6||small&&d<=Math.max(2,Math.min(10,side*.16))||tiny)&&d<least){least=d;best=g;}
+    if((shared>=boxArea(b)*.6||small&&d<=Math.max(2,Math.min(10,side*.16))||tiny||minor&&d===1&&sameCut(sheet,b,body))&&d<least){least=d;best=g;}
    }
-   if(best)best.box=cover(best.box,b);else groups.push({body:b,box:b});
+   if(best)best.box=cover(best.box,b);else groups.push({body:b,box:{x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}});
   }
   return groups.map(g=>g.box);
  }
@@ -395,7 +451,7 @@ export function detect(sheet,{page,cells,tolerance=3,gap='auto',frames=true,hole
  page??=findPage(sheet,tolerance);
  sheet.bg=new Uint8Array(sheet.w*sheet.h);
  let {panels,loose}=findPanels(sheet,page,tolerance);
- cells??=findCellColors(sheet,panels,tolerance);
+ cells??=findCellColors(sheet,panels,loose,tolerance);
  if(!frames){
   const at={x0:0,y0:0},job=carve(sheet,{x0:0,y0:0,x1:sheet.w,y1:sheet.h},lookup(sheet,[...page,...cells],tolerance));
   sheet.bg.fill(0);markBackground(sheet,job,at);panels=[];loose=job.islands.map(b=>({...b,job,at}));
@@ -415,6 +471,8 @@ export function detect(sheet,{page,cells,tolerance=3,gap='auto',frames=true,hole
   let cell=0;for(const [c,n] of p.edge.seen)if(isCell[c])cell+=n;
   p.cell=cell>0||p.key!==undefined;
   if(p.flat&&!isCell[p.edge.main]&&p.job){pieces.push(p);continue;}
+  // A small rectangle that overlaps the box of a much bigger loose drawing is a part of it, such as a speech balloon over a head.
+  if(!p.cell&&p.job&&loose.some(o=>boxArea(p)<=boxArea(o)*.3&&distance(o,p)<1)){pieces.push(p);continue;}
   if(sideOf(p)>=PANEL&&!p.flat){
    const t=readText(sheet,p,tolerance);
    if(cell>=p.edge.total*.1?t.lines>=3&&t.glyphs>=25&&t.rest<t.text*.1||t.tight&&t.glyphs>=2&&!t.rest:(t.glyphs>=8||t.tight)&&t.rest<t.text*6){add(p,'text');continue;}
@@ -422,26 +480,27 @@ export function detect(sheet,{page,cells,tolerance=3,gap='auto',frames=true,hole
   real.push(p);
  }
  pieces.push(...split);
- const {lines,rest}=findText(sheet,pieces),sprites=[],inks=new Map();
- // Tall letters only count as text when the same colour is also used for small text.
- const small=new Set(lines.filter(l=>l.tall<=32).map(l=>l.ink));
- for(let i=lines.length;i--;)if(lines[i].tall>40&&!small.has(lines[i].ink))rest.push(...lines.splice(i,1)[0].parts);
+ const {lines,rest}=findLabels(sheet,pieces),sprites=[],inks=new Map();
+ // Tall letters only count as text when the same colour is also used for small text. Two to four shapes in a row
+ // that do not read as writing are only a label when they are about as small as the real labels.
+ const written=lines.filter(l=>l.tall<=32&&isWriting(l)),small=new Set(written.map(l=>l.ink)),most=Math.max(0,...written.map(l=>l.tall));
+ for(let i=lines.length;i--;){const l=lines[i];if(l.tall>40&&(!small.has(l.ink)||l.tall>most*2)||most&&l.tall>most*1.5&&!isWriting(l))rest.push(...new Set(lines.splice(i,1)[0].parts.map(p=>p.from||p)));}
  // On a sheet made of frames, a strip without any frame is a title bar; loose art on it is decoration.
  const under=b=>{const back=(b.job||b.on)?.isBg,p=back&&[[b.x0-1,b.y0],[b.x1,b.y1-1],[b.x0,b.y0-1],[b.x1-1,b.y1]].find(([x,y])=>x>=0&&y>=0&&x<sheet.w&&y<sheet.h&&back[sheet.idx[y*sheet.w+x]]);return p?sheet.idx[p[1]*sheet.w+p[0]]:-1;};
  const framed=new Set(real.filter(p=>p.cell).map(under)),titled=new Set(lines.map(l=>under(l.parts[0])));
- const heading=b=>real.length>=10&&framed.size&&titled.has(under(b))&&!framed.has(under(b));
+ const bodies=rest.filter(b=>b.ink<0),made=real.length>=10&&real.length>bodies.filter(b=>sideOf(b)>=PANEL).length;
+ const heading=b=>made&&framed.size&&titled.has(under(b))&&!framed.has(under(b));
  // A plain bar that lines up with the frame beside it belongs to that strip of frames.
  const inStrip=b=>b.area===boxArea(b)&&real.some(p=>distance(p,b)<=2&&(p.y0===b.y0&&p.y1===b.y1||p.x0===b.x0&&p.x1===b.x1));
  const signs=boxes.length;
  for(const l of lines){add(l,'text');inks.set(l.ink,Math.max(inks.get(l.ink)||0,l.y1-l.y0));}
- const bodies=rest.filter(b=>b.ink<0);
  for(const b of rest){
   const w=b.x1-b.x0,h=b.y1-b.y0,flat=b.ink>=0;
   if(inStrip(b))sprites.push(b);
-  else if((flat||real.length>=10)&&Math.max(w,h)>=24&&(Math.min(w,h)<=2||b.area<w*h*(w>=h*4||h>=w*4?.14:.06)))add(b,'line');
+  else if((flat||made)&&Math.max(w,h)>=24&&(Math.min(w,h)<=2||b.area<w*h*(w>=h*4||h>=w*4?.14:.06)))add(b,'line');
   else if(heading(b))add(b,'text');
   // The same goes for loose single-colour bits: arrows, equal signs, colour keys.
-  else if(real.length>=10&&flat&&!(b.area===w*h&&sideOf(b)>=8))add(b,'text');
+  else if(made&&flat&&!(b.area===w*h&&sideOf(b)>=8))add(b,'text');
   else if(flat&&bodies.some(o=>o!==b&&boxArea(o)>boxArea(b)*3&&distance(o,b)<=Math.min(10,Math.max(o.x1-o.x0,o.y1-o.y0)*.16))&&!lines.some(l=>l.ink===b.ink&&distance(l,b)<=6))sprites.push(b);
   else if(flat&&inks.has(b.ink)&&(h<=inks.get(b.ink)*1.5&&w<=Math.max(h*3,16)||lines.some(l=>l.ink===b.ink&&distance(l,b)<=14&&Math.max(w,h)<=(l.y1-l.y0)*3)))add(b,'text');
   else if(!flat&&h<=80&&b.area>=60){const t=readText(sheet,b,tolerance);if(t.glyphs>=3&&t.rest<t.text*.5)add(b,'text');else sprites.push(b);}
@@ -450,7 +509,9 @@ export function detect(sheet,{page,cells,tolerance=3,gap='auto',frames=true,hole
  // A sheet with nothing but one-colour shapes is a set of icons or letters, not a page of labels.
  if(!sprites.length&&!real.length&&pieces.length){boxes.length=signs;sprites.push(...pieces);}
  for(const b of sprites)if(b.job?.isBg)for(let y=b.y0;y<b.y1;y++)for(let x=b.x0,i=y*sheet.w+x;x<b.x1;x++,i++)if(b.job.isBg[sheet.idx[i]]&&clears(holes,sheet.colors[sheet.idx[i]]))sheet.bg[i]=1;
- for(const b of joinPieces(sheet,sprites,gap))add(b,'sprite');
+ // Gaps between tiles can come out as pieces of their own; a piece of plain transparency is not a sprite.
+ const clear=sheet.colors.indexOf(0);if(clear>=0)for(let i=0;i<sheet.bg.length;i++)if(sheet.idx[i]===clear)sheet.bg[i]=1;
+ for(const b of joinPieces(sheet,sprites,gap))if(contentBox(sheet.bg,sheet.w,b))add(b,'sprite');
  for(const p of real){
   if(!p.cell&&heading(p)){add(p,'text');continue;}
   clearFrame(sheet,p,isCell,holes,tolerance);
