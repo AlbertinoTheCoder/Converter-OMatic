@@ -39,7 +39,7 @@ function binary(id,asset,bytes){
  assets.set(asset,data);
  return {id,asset,kind:'file',sha256:sha(data),size:data.length};
 }
-const appSource="import{createServer}from'node:http';import{existsSync}from'node:fs';import{join}from'node:path';const busy=()=>existsSync(join(process.env.CONVERTER_DATA_DIR,'fixture-busy'));const t=process.env.CONVERTER_LAUNCH_TOKEN,v=process.env.CONVERTER_APP_VERSION;const s=createServer((q,r)=>{if(q.url==='/health'){r.writeHead(200,{'Content-Type':'text/plain','X-Converter-Version':v});return r.end('converter-omatic-ready')}if(q.headers['x-converter-launch']!==t){r.writeHead(403);return r.end()}if(q.url==='/api/distribution/idle'){r.writeHead(200,{'Content-Type':'application/json'});return r.end(JSON.stringify({idle:!busy()}))}if(q.url==='/api/distribution/shutdown'&&q.method==='POST'){if(busy()){r.writeHead(409);return r.end('busy')}r.end('ok');return s.close(()=>process.exit(0))}r.end(v)});s.listen(Number(process.env.CONVERTER_PORT),'127.0.0.1');";
+const appSource="import{createServer}from'node:http';import{existsSync}from'node:fs';import{join}from'node:path';const busy=()=>existsSync(join(process.env.CONVERTER_DATA_DIR,'fixture-busy'));const t=process.env.CONVERTER_LAUNCH_TOKEN,v=process.env.CONVERTER_APP_VERSION;const s=createServer((q,r)=>{if(q.url==='/health'){r.writeHead(200,{'Content-Type':'text/plain','X-Converter-Version':v});return r.end('converter-omatic-ready')}if(q.headers['x-converter-launch']!==t){r.writeHead(403);return r.end()}if(q.url==='/api/distribution/idle'){r.writeHead(200,{'Content-Type':'application/json'});return r.end(JSON.stringify({idle:!busy()}))}if(q.url==='/api/distribution/shutdown'&&q.method==='POST'){if(busy()){r.writeHead(409);return r.end('busy')}r.end('ok');return s.close(()=>setTimeout(()=>process.exit(0),existsSync(join(process.env.CONVERTER_DATA_DIR,'fixture-linger'))?3000:0))}r.end(v)});s.listen(Number(process.env.CONVERTER_PORT),'127.0.0.1');";
 const a0=await zip('app','app-100.zip',{'server.mjs':appSource});
 const a1=await zip('app','app-101.zip',{'server.mjs':appSource+'\n// v1.0.1'});
 const a2=await zip('app','app-broken.zip',{'server.mjs':'process.exit(17)'});
@@ -223,12 +223,14 @@ try {
  success(await launch('Install'));
  assert.ok(!await exists(other));assert.ok(await exists(link));
  console.log('unrelated and direct shortcuts passed');
+ // The old process can outlive its closed port for a moment. Opening the app then must still start it.
+ await writeFile(join(userData,'fixture-linger'),'');
  const stable=await mark();await stop();
  await pause(450);
  await new Promise(resolve=>feed.close(resolve));
  await exec('wscript.exe',[join(installed,'Start.vbs')],{windowsHide:true,timeout:5000});
  await waitFor(async()=>{const m=await mark();return m.pid!==stable.pid&&m.version==='1.0.3';},'launcher did not restart offline');
- await ensureVersion('1.0.3');
+ await ensureVersion('1.0.3');await unlink(join(userData,'fixture-linger'));
  console.log('interruption, cancellation and offline hidden shortcut target passed');
  await unlink(link);await shortcut(link,vbsPath);
  success(await launch('Uninstall'));

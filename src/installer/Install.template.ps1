@@ -407,11 +407,13 @@ function Backend-Marked{
 function Start-Backend($Manifest,[switch]$Reuse,[switch]$DoNotOpen){
   $v=[string](Value $Manifest 'version')
   if($Reuse){
-    $old=Backend-Marked
-    if($old){
+    # A backend that is closing stops answering before its process ends. Wait for it, then start a new one.
+    $until=[datetime]::UtcNow.AddSeconds(12)
+    while($old=Backend-Marked){
       if((Value $old 'version') -cne $v){throw 'A previous backend is still running. Wait for it to finish.'}
       try{[void](Backend-Call $old '/api/distribution/idle');$link='http://127.0.0.1:'+([int](Value $old 'port'))+'/';if(!$DoNotOpen){Start-Process -FilePath $link};return $link}
-      catch{throw 'An existing Converter O''Matic backend is still responding slowly. Close it or try again shortly.'}
+      catch{if([datetime]::UtcNow -ge $until){throw 'An existing Converter O''Matic backend is still responding slowly. Close it or try again shortly.'}}
+      Start-Sleep -Milliseconds 250
     }
   }
   $cp=Check-ComponentSet $Manifest

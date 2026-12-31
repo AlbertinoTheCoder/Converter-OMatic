@@ -3,6 +3,7 @@
 ## 1.0.10
 
 - Sprite ZIPs now stay in the history after the app restarts.
+- Fixed the desktop shortcut doing nothing when the app was opened again right after it closed. This fix is in the launcher, so existing installs get it by running the install command, not through **Check for updates**.
 
 ## 1.0.9
 
