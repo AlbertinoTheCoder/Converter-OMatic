@@ -33,7 +33,7 @@ No cloud processing, paid API keys or subscription required.
 Copy the entire line into Windows PowerShell:
 
 ~~~powershell
-$p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.9/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '30C72BD692D551FBB295543DC2D2FCD1C590B0FF10D726AB9448CFAE608BA545'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+$p=Join-Path $env:TEMP ('converter-omatic-'+[guid]::NewGuid()+'.ps1'); try { Invoke-WebRequest -UseBasicParsing 'https://github.com/AlbertinoTheCoder/Converter-OMatic/releases/download/v1.0.10/Install.ps1' -OutFile $p -ErrorAction Stop; if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne 'EAB22054F58B959DDD685281F1ABF6983B13BDD73964E2F44178183E63EAB2B7'){throw 'Installer checksum mismatch'}; & ([ScriptBlock]::Create([IO.File]::ReadAllText($p))) -BootstrapPath $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
 ~~~
 
 **01** Paste the command &nbsp; → &nbsp; **02** Wait for the verified components &nbsp; → &nbsp; **03** Open Converter O'Matic from the desktop
