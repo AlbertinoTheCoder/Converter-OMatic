@@ -82,7 +82,7 @@ export function startPhoneGateway(backendPort, phonePort = 8789) {
     const owner = m && session.jobs.has(m[1]);
     const q = new URL(req.url, expectedOrigin).searchParams;
     const allowed = req.method === 'GET'
-      ? ['/', '/favicon.ico', '/tab-icon-v2.png', '/word-finder/core.mjs', '/word-finder/ui.mjs', '/media-tools-ui.mjs','/code-translator-core.mjs','/code-translator-ui.mjs',"/pixel/ui.mjs","/pixel/core.mjs","/pixel/worker.js","/pixel/pako.js","/pixel/upng.js","/pixel/omggif.js","/pixel/xbr.mjs","/pixel/cleanedge.glsl"].includes(pathname) || (pathname === '/download-progress' && /^[0-9a-f-]{36}$/i.test(q.get('id') || '')) || /^\/api\/word-finder\/media\/[0-9a-f-]{36}$/i.test(pathname) || (owner && (!m[2] || ['file','preview'].includes(m[2])))
+      ? ['/', '/favicon.ico', '/tab-icon-v2.png', '/word-finder/core.mjs', '/word-finder/ui.mjs', '/media-tools-ui.mjs','/code-translator-core.mjs','/code-translator-ui.mjs',"/pixel/ui.mjs","/pixel/core.mjs","/pixel/worker.js","/pixel/pako.js","/pixel/upng.js","/pixel/omggif.js","/pixel/xbr.mjs","/pixel/cleanedge.glsl","/sheet/ui.mjs","/sheet/core.mjs","/sheet/worker.js"].includes(pathname) || (pathname === '/download-progress' && /^[0-9a-f-]{36}$/i.test(q.get('id') || '')) || /^\/api\/word-finder\/media\/[0-9a-f-]{36}$/i.test(pathname) || (owner && (!m[2] || ['file','preview'].includes(m[2])))
       : req.method === 'POST' && req.headers.origin === expectedOrigin && (
           ['/api/pixel-decode','/api/pixel-webp','/api/jobs','/api/zip','/api/word-finder','/api/word-finder/local','/api/word-finder/preview','/mp3','/video','/presence','/leave'].includes(pathname) || (owner && ['run','cancel'].includes(m[2])));
     if (!allowed) {

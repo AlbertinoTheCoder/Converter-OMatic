@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9
+
+- Added a **spritesheet cutter**. Drop one or many sheets and it finds the background and every sprite by itself, then saves each sprite as a transparent PNG with its original pixels.
+- Boxes can be moved, resized, drawn, merged, split and deleted, with undo and redo. Background colours can be picked from the sheet, and a **grid** mode cuts sheets with equal cells.
+- Labels, credits and empty frames are left out of the ZIP. One click brings them back.
+
 ## 1.0.8
 
 - Added a **workflows** group to the sidebar. Every saved workflow has its own page where you can see its steps, add files, follow the run and save the results.

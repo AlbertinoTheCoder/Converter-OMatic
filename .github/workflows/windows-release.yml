@@ -54,7 +54,7 @@ jobs:
       - name: Verify the application and signed update interface
         shell: pwsh
         run: |
-          node --test tests/release-support.test.mjs tests/code-translator.test.mjs tests/download-info.test.mjs tests/pixel-core.test.mjs tests/word-finder.test.mjs tests/word-finder-local.test.mjs tests/word-finder-social.test.mjs tests/word-finder-transcript.test.mjs
+          node --test tests/release-support.test.mjs tests/code-translator.test.mjs tests/download-info.test.mjs tests/pixel-core.test.mjs tests/sheet-core.test.mjs tests/word-finder.test.mjs tests/word-finder-local.test.mjs tests/word-finder-social.test.mjs tests/word-finder-transcript.test.mjs
           if ($LASTEXITCODE) { throw 'Release regression failed.' }
       - name: Fetch and verify the previously approved portable runtimes
         shell: pwsh

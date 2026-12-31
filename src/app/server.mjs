@@ -35,7 +35,7 @@ const sites = new Set([
 const page = fs.readFileSync(new URL('./index.html', import.meta.url));
 const tabIcon = fs.readFileSync(new URL('./tab-icon-v2.png', import.meta.url));
 const favicon = fs.readFileSync(new URL('./converter.ico', import.meta.url));
-const pixelScripts = new Map([["/pixel/ui.mjs","pixel-ui.mjs"],["/pixel/core.mjs","pixel-core.mjs"],["/pixel/worker.js","pixel-worker.js"],["/pixel/pako.js","pixel-pako.js"],["/pixel/upng.js","pixel-upng.js"],["/pixel/omggif.js","pixel-omggif.js"],["/pixel/xbr.mjs","pixel-xbr-source.txt"],["/pixel/cleanedge.glsl","pixel-cleanedge.glsl"]].map(([route,file])=>[route, fs.readFileSync(new URL(file,import.meta.url))]));
+const pixelScripts = new Map([["/pixel/ui.mjs","pixel-ui.mjs"],["/pixel/core.mjs","pixel-core.mjs"],["/pixel/worker.js","pixel-worker.js"],["/pixel/pako.js","pixel-pako.js"],["/pixel/upng.js","pixel-upng.js"],["/pixel/omggif.js","pixel-omggif.js"],["/pixel/xbr.mjs","pixel-xbr-source.txt"],["/pixel/cleanedge.glsl","pixel-cleanedge.glsl"],["/sheet/ui.mjs","sheet-ui.mjs"],["/sheet/core.mjs","sheet-core.mjs"],["/sheet/worker.js","sheet-worker.js"]].map(([route,file])=>[route, fs.readFileSync(new URL(file,import.meta.url))]));
 const wordScripts = new Map([
   ['/code-translator-core.mjs', fs.readFileSync(new URL('./code-translator-core.mjs', import.meta.url))],
   ['/code-translator-ui.mjs', fs.readFileSync(new URL('./code-translator-ui.mjs', import.meta.url))],
