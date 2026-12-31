@@ -6,6 +6,9 @@
 - Save, open, rename, copy and delete workflows. Four ready-made examples are included.
 - See progress on every step, cancel at any time, and get a clear reason for each file that could not be processed.
 - Branch into several results, or join a batch into one video. Original files are never changed.
+- Redesigned the app around a working **O'Matic machine**: it shows your file type, the chosen output and the real progress of the job.
+- New green-black look, clearer buttons and menus, smoother sidebar and tool changes, and file type badges in the session history.
+- All 16 tools now fit in the sidebar at common window heights, and failed files show a red progress bar.
 
 ## 1.0.6
 
