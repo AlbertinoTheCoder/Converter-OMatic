@@ -56,11 +56,11 @@ const actions={
   return [result,[found.bg.buffer,...(pixels?[result.rgba.buffer]:[])]];
  },
  async cut({id,sheets,zip}){
-  const {detect,contentBox,cutBox,encodePng,zipFiles}=await core,files=[],total=sheets.reduce((n,s)=>n+s.boxes.length,0);let done=0,told=0;
+  const {detect,contentBox,cutBox,hiddenIn,encodePng,zipFiles}=await core,files=[],total=sheets.reduce((n,s)=>n+s.boxes.length,0);let done=0,told=0;
   for(const {key,file,options,boxes,names,trim} of sheets){
    const s=await load(key,file),{bg}=detect(s.sheet,options);
    for(let i=0;i<boxes.length;i++){
-    files.push({name:names[i],data:await encodePng(cutBox(s.rgba,bg,s.w,trim&&contentBox(bg,s.w,boxes[i])||boxes[i]),deflate)});done++;
+    files.push({name:names[i],data:await encodePng(cutBox(s.rgba,bg,s.w,trim&&contentBox(bg,s.w,boxes[i])||boxes[i],hiddenIn(boxes[i])),deflate)});done++;
     if(performance.now()-told>80){told=performance.now();self.postMessage({id,progress:done/total});}
    }
   }

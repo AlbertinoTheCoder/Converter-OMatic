@@ -1,4 +1,4 @@
-import {contentBox,gridBoxes,readingOrder,sheetNames,splitBox,spriteNames} from '/sheet/core.mjs';
+import {contentBox,cutBox,gridBoxes,hiddenIn,readingOrder,sheetNames,splitBox,spriteNames} from '/sheet/core.mjs';
 
 const paths={
  select:'<path d="m5 3 14 8-6 2-2 6z"/>',
@@ -182,6 +182,9 @@ export function initSheetCutter({mount,recordHistory}){
   }));list.scrollLeft=old;
  }
 
+ // A sprite without the pixels of a neighbour that reaches into its box, the way it is saved.
+ function alone(size,b){const own=cutBox(art.rgba,art.bg,art.w,size,hiddenIn(b)),c=document.createElement('canvas');c.width=own.w;c.height=own.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(own.rgba.buffer),own.w,own.h),0,0);return c;}
+
  // ---- history of changes
  const snapshot=s=>({boxes:s.boxes,options:s.options});
  function remember(s=now){s.undo.push(snapshot(s));if(s.undo.length>80)s.undo.shift();s.redo=[];}
@@ -246,7 +249,7 @@ export function initSheetCutter({mount,recordHistory}){
   if(!b){c.getContext('2d').clearRect(0,0,c.width,c.height);one.querySelector('strong').textContent=picked.length?picked.length.toLocaleString('en')+' boxes selected':'nothing selected';one.querySelector('.hint').textContent=picked.length?'':'click a box to see it here.';}
   if(b){
    const size=s.trim&&contentBox(art.bg,art.w,b)||b,w=size.x1-size.x0,h=size.y1-size.y0,dpr=devicePixelRatio||1,side=Math.round(92*dpr),fit=Math.min((side-10*dpr)/w,(side-10*dpr)/h),z=fit>=1?Math.floor(fit):fit,g=c.getContext('2d');
-   c.width=c.height=side;g.imageSmoothingEnabled=z<1;g.drawImage(art.cut,size.x0,size.y0,w,h,Math.round((side-w*z)/2),Math.round((side-h*z)/2),w*z,h*z);
+   c.width=c.height=side;g.imageSmoothingEnabled=z<1;g.drawImage(b.hide?alone(size,b):art.cut,b.hide?0:size.x0,b.hide?0:size.y0,w,h,Math.round((side-w*z)/2),Math.round((side-h*z)/2),w*z,h*z);
    one.querySelector('strong').textContent=b.on?spriteNames(s.name,on.length)[order.get(b)-1]:{text:'label',line:'line',empty:'empty frame'}[b.kind]||'left out';one.querySelector('.hint').textContent=w+' × '+h+' px'+(b.on?'':' · left out');
   }
  }
@@ -389,7 +392,7 @@ export function initSheetCutter({mount,recordHistory}){
   catch(e){text.classList.add('error-text');text.textContent=e.message;}
   finally{saving=false;bar.hidden=true;panel();}
  }
- const job=(s,boxes,names)=>({key:s.key,file:s.file,options:settings(s),trim:s.trim,boxes:boxes.map(({x0,y0,x1,y1})=>({x0,y0,x1,y1})),names});
+ const job=(s,boxes,names)=>({key:s.key,file:s.file,options:settings(s),trim:s.trim,boxes:boxes.map(({x0,y0,x1,y1,hide})=>({x0,y0,x1,y1,hide})),names});
  const act={
   browse:()=>input.click(),undo:()=>travel('undo','redo'),redo:()=>travel('redo','undo'),
   in:()=>zoomAt(1.6,undefined,undefined,true),out:()=>zoomAt(1/1.6,undefined,undefined,true),fit:()=>{if(usable())moveTo(fitCamera(now));},

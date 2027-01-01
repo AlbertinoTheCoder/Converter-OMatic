@@ -190,3 +190,123 @@ test('names are safe for Windows and never repeat',()=>{
  assert.deepEqual(sheetNames(['hero.png','Hero.webp','a:b?.png','.png']),['hero','Hero-2','a_b_','sheet']);
  assert.deepEqual(spriteNames('hero',2),['hero_001.png','hero_002.png']);assert.equal(spriteNames('x',1200).at(-1),'x_1200.png');
 });
+// ---- parts, strings, marks and keys
+const LEAF=[240,90,10,255],ROSE=[150,60,160,255],GRASS=[40,180,60,255];
+/** A short line of dots from one point to another, two pixels thick. */
+const thread=(p,x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)p.fill(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),2,2,c);return p;};
+const bust=(p,x,y)=>p.fill(x+4,y,16,10,BLACK).fill(x+5,y+1,14,8,SKIN).fill(x,y+10,24,22,BLACK).fill(x+1,y+11,22,20,COAT);
+
+test('frames of nothing but falling petals are cut where the same gap runs through the row',()=>{
+ const p=paper(420,110,CLEAR),want=[];written(p,'lane lane',10,6,WHITE);let x=10;
+ [44,47,50,53,55,56].forEach((w,k)=>{
+  // One petal on each side, the others drift a little from frame to frame.
+  const bits=[[0,50+k],[w-5,30+k*2],[9+k,70],[17+k,62-k],[25+k,44+k],[33+k,52-k*2],[20,84]];
+  for(const [u,v] of bits)p.fill(x+u,v,5,2,LEAF).fill(x+u+1,v+2,3,2,LEAF);
+  want.push([x,x+w]);x+=w+2;
+ });
+ assert.deepEqual(sprites(p.find()).map(b=>[b[0],b[2]]),want);
+});
+test('petals around figures in a row stay with their own frame',()=>{
+ const p=paper(320,70,CLEAR),want=[],petal=(x,y,w=4)=>p.fill(x,y,w,2,COAT).fill(x+1,y+2,w-2,1,SKIN);
+ // The petal at the left edge is closer to the figure before it than to its own.
+ let x=10;for(const [k,w] of [46,48,47,46,48,47].entries()){
+  p.fill(x+15,16,24,12,BLACK).fill(x+17,18,20,10,SKIN).fill(x+9,26,36,30,BLACK).fill(x+10,27,34,28,COAT);
+  petal(x,26+k,3);petal(x+2,42-k,6);petal(x+43,18+k%3,w-43);want.push([x,x+w]);x+=w+2;
+ }
+ assert.deepEqual(sprites(p.find()).map(b=>[b[0],b[2]]),want);
+});
+test('two figures that fill one step of a row are one frame when the other frames hold both',()=>{
+ const p=paper(480,60,CLEAR),want=[];
+ for(let k=0;k<7;k++){const x=6+k*66;bust(p,x,12);bust(p,x+38,12);if(k!==2&&k!==4)p.fill(x+24,30,14,4,BLACK).fill(x+24,31,14,2,SKIN);want.push([x,12,x+62,44]);}
+ assert.deepEqual(sprites(p.find()),want);
+});
+test('two parts that a whole figure shows in the same places are one sprite',()=>{
+ const p=paper(190,90,CLEAR),glow=(x,y)=>p.fill(x+2,y,20,14,LEAF).fill(x,y+2,24,10,LEAF).fill(x+4,y+4,4,5,RED).fill(x+15,y+4,4,5,RED).fill(x+4,y+19,18,10,LEAF).fill(x+2,y+21,22,6,LEAF).fill(x+9,y+23,3,3,RED);
+ p.fill(14,8,50,70,BLACK).fill(8,16,62,54,BLACK);glow(24,20);glow(120,30);
+ assert.deepEqual(sprites(p.find()),[[8,8,70,78],[120,30,144,59]]);
+});
+test('a pair of mirrored marks is one sprite',()=>{
+ const p=paper(140,60,CLEAR);bust(p,10,10);for(const [x,f] of [[60,1],[90,-1]])for(let i=0;i<3;i++)p.fill(f>0?x+i*2:x+4-i*2,20+i,1,3,ROSE);
+ assert.deepEqual(sprites(p.find())[1],[60,20,95,25]);assert.equal(sprites(p.find()).length,2);
+});
+const stringSheet=()=>{
+ const p=paper(260,120,CLEAR);p.fill(40,10,60,60,BLACK).fill(42,12,56,56,SKIN).fill(50,26,10,10,COAT).fill(40,10,12,12,CLEAR);
+ thread(p,99,50,126,100,ROSE);thread(p,150,10,190,60,ROSE);thread(p,190,70,150,110,ROSE);thread(p,200,10,240,70,ROSE);thread(p,242,20,202,64,ROSE);
+ return p;
+};
+test('a string that touches a drawing and strings that cross are sprites of their own',()=>{
+ const got=sprites(stringSheet().find());
+ assert.ok(got.some(b=>b.join()==='40,10,100,70'),JSON.stringify(got));assert.ok(got.some(b=>b[2]===128&&b[3]===102&&b[0]>=99),JSON.stringify(got));
+ assert.ok(got.some(b=>b.join()==='200,10,242,72'),JSON.stringify(got));assert.ok(got.some(b=>b.join()==='202,20,244,66'),JSON.stringify(got));assert.equal(got.length,6);
+});
+test('a cut sprite leaves out the pixels of a neighbour that reaches into its box',()=>{
+ const p=stringSheet(),r=p.find(),b=r.boxes.find(b=>b.x0===200&&b.y1===72),seen=c=>{let n=0;for(let i=3;i<c.rgba.length;i+=4)if(c.rgba[i])n++;return n;};
+ const own=cutBox(p.rgba,r.bg,260,b),{x0,y0,x1,y1}=b,plain=cutBox(p.rgba,r.bg,260,{x0,y0,x1,y1});
+ assert.ok(seen(plain)>seen(own)*1.5);assert.equal(own.rgba[(30*own.w+20)*4+3],plain.rgba[(30*own.w+20)*4+3]);
+ // A box that was moved or resized by hand shows everything it covers.
+ assert.equal(seen(cutBox(p.rgba,r.bg,260,{...b,y1:y1-1})),seen(cutBox(p.rgba,r.bg,260,{x0,y0,x1,y1:y1-1})));
+});
+test('a small piece in foreign colours next to a figure is a sprite of its own',()=>{
+ const p=paper(160,60,CLEAR),bit=(x,c,d)=>p.fill(x+1,12,6,8,c).fill(x,14,8,4,c).fill(x+2,14,3,3,d);bust(p,10,10);bit(37,LEAF,RED);bust(p,90,10);bit(117,BLACK,SKIN);
+ assert.deepEqual(sprites(p.find()),[[10,10,34,42],[37,12,45,20],[90,10,125,42]]);
+});
+test('two icons of one size stay two icons',()=>{
+ const p=paper(120,40,CLEAR);for(const x of [10,23])p.fill(x+2,10,8,12,BLACK).fill(x,13,12,6,BLACK).fill(x+3,13,6,6,WHITE);bust(p,70,4);
+ assert.deepEqual(sprites(p.find()).filter(b=>b[0]<60),[[10,10,22,22],[23,10,35,22]]);
+});
+test('the cells of a bar belong to each other and not to the drawing above',()=>{
+ const p=paper(120,60,CLEAR).fill(14,8,20,18,WHITE).fill(10,12,29,10,WHITE);
+ for(let i=0;i<3;i++)p.fill(10+i*9,27,8,8,ROSE).fill(10+i*9,28,8,6,WHITE);p.fill(10,27,1,1,CLEAR).fill(10,34,1,1,CLEAR).fill(35,27,1,1,CLEAR).fill(35,34,1,1,CLEAR);p.fill(22,34,2,1,CLEAR);bust(p,70,4);
+ const got=sprites(p.find());assert.ok(got.some(b=>b.join()==='10,27,36,35'),JSON.stringify(got));assert.ok(got.some(b=>b.join()==='10,8,39,26'),JSON.stringify(got));
+});
+test('spare parts on one line above other drawings belong to none of them',()=>{
+ const p=paper(200,80,CLEAR),leaf=x=>p.fill(x+1,6,4,7,BLACK).fill(x,8,6,4,BLACK).fill(x+2,8,2,3,COAT);
+ bust(p,10,16);bust(p,60,16);for(const x of [12,26,66,104])leaf(x);
+ assert.deepEqual(sprites(p.find()).map(b=>b.join()).sort(),['10,16,34,48','104,6,110,13','12,6,18,13','26,6,32,13','60,16,84,48','66,6,72,13']);
+});
+test('a coloured line around some of many equal frames is left off',()=>{
+ const p=paper(300,60,CLEAR),want=[];
+ for(let k=0;k<6;k++){const x=10+k*46;if(k===1||k===4)p.fill(x-1,9,42,42,k===1?LEAF:GRASS);p.fill(x,10,40,40,BLACK).fill(x+12,16,16,20,WHITE).fill(x+15,20,3,3,BLACK);want.push([x,10,x+40,50]);}
+ assert.deepEqual(sprites(p.find()),want);
+});
+test('palettes and the key of a sheet are labels',()=>{
+ const p=paper(240,110,PLUM);for(const x of [10,56,102,148])p.fill(x,6,40,46,TEAL).figure(x+13,26);
+ [BLACK,ROSE,LEAF,SKIN,COAT,WHITE].forEach((c,i)=>p.fill(200+i%2*4,8+(i>>1)*4,4,4,c));
+ for(const y of [66,84]){p.fill(10,y,14,14,TEAL).fill(13,y+3,8,8,y===66?LEAF:COAT);written(p,'lane',26,y+4,WHITE);}
+ const r=p.find();assert.deepEqual(sprites(r),[10,56,102,148].map(x=>[x,6,x+40,52]));
+ for(const k of ['200,8,208,20','10,66,24,80','10,84,24,98'])assert.ok(r.boxes.some(b=>b.kind==='text'&&[b.x0,b.y0,b.x1,b.y1].join()===k),k);
+});
+test('two frames that only a stray line connects are two frames',()=>{
+ const p=paper(300,150,PLUM),want=[];for(const x of [10,72,134,196]){p.fill(x,6,60,60,TEAL).figure(x+20,26);want.push([x,6,x+60,66]);}
+ for(const x of [10,72]){p.fill(x,76,60,59,TEAL).figure(x+20,100);want.push([x,76,x+60,136]);}p.fill(12,135,122,1,TEAL);
+ assert.deepEqual(sprites(p.find()),want);
+});
+test('two versions of one picture with the same parts are cut the same way',()=>{
+ const p=paper(700,80,CLEAR),block=(x,w)=>p.fill(x+5,10,w-10,30,RED).fill(x,15,w,20,RED).fill(x+6,18,w-12,14,SKIN);
+ // The line under the words holds them together. In the second version it has a hole.
+ const line=(x0,x1)=>p.fill(x0,44,x1-x0,4,RED).fill(x0,45,x1-x0,2,SKIN).fill(x0-4,6,3,42,RED).fill(x0-4,44,5,4,RED).fill(x1+1,6,3,42,RED).fill(x1-1,44,5,4,RED);
+ for(let i=0;i<9;i++)block(10+i*31,30);line(10,288);
+ for(let i=0;i<9;i++)if(i!==5)block(360+i*31,30);line(360,514);line(546,638);
+ assert.deepEqual(sprites(p.find()).map(b=>[b[0],b[2]]),[[6,292],[356,642]]);
+});
+test('the loose last lines of a picture that fades out in stripes stay with it',()=>{
+ const p=paper(400,70,CLEAR).fill(10,10,60,26,COAT).fill(10,10,8,4,CLEAR).fill(40,30,4,6,CLEAR);for(const y of [37,39])p.fill(10,y,60,1,COAT);bust(p,110,10);
+ assert.deepEqual(sprites(p.find()),[[10,10,70,40],[110,10,134,42]]);
+});
+test('falling apart figures in two rows close below each other stay in their rows',()=>{
+ const p=paper(330,80,CLEAR),dust=(x,y,n)=>{for(let i=0;i<n;i++)p.fill(x+i*7%24,y+i*5%12,2,2,i%2?COAT:BLACK);};
+ // The first figure is so tall that its row reaches into the row below.
+ bust(p,10,10);p.fill(14,42,16,16,BLACK).fill(15,42,14,15,COAT);
+ for(let k=1;k<5;k++)bust(p,10+k*40,10);for(let k=1;k<5;k++)p.fill(10+k*40,46,20,12,BLACK).fill(13+k*40,44,14,12,COAT);
+ dust(210,26,9);dust(210,46,9);p.fill(214,12,12,10,COAT).fill(216,10,8,12,BLACK);
+ const got=sprites(p.find());assert.ok(!got.some(b=>b[0]>=205&&b[1]<40&&b[3]>44),JSON.stringify(got));assert.ok(got.some(b=>b[0]>=205&&b[1]===10&&b[3]>36),JSON.stringify(got));
+});
+test('a letter that caught a pixel of another colour is a part of its label',()=>{
+ const p=paper(200,90,PLUM);for(const x of [10,56,102,148])p.fill(x,30,40,46,TEAL).figure(x+13,50);
+ written(p,'lane lane',10,6,WHITE);p.fill(40,8,1,1,RED);const r=p.find();
+ assert.deepEqual(sprites(r),[10,56,102,148].map(x=>[x,30,x+40,76]));
+});
+test('a palette with one pixel for each colour is a label',()=>{
+ const p=paper(120,60,CLEAR);[BLACK,ROSE,LEAF,SKIN,COAT,WHITE,TEAL,PLUM].forEach((c,i)=>p.fill(60+i%2,10+(i>>1),1,1,c));bust(p,10,10);bust(p,80,10);
+ assert.deepEqual(sprites(p.find()),[[10,10,34,42],[80,10,104,42]]);
+});

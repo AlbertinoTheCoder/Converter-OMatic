@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.12
 
 - The **spritesheet cutter** no longer mistakes one-colour art for labels, and keeps dissolving figures, pairs of eyes and outlined frames with two characters in one piece.
+- Loose petals, crossing strings and pairs of characters are cut as whole sprites, and a sprite no longer includes pixels of a neighbour that reaches into its box.
+- Colour palettes and legends are left out unless you include them.
 
 ## 1.0.11
 
